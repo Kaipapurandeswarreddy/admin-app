@@ -1,0 +1,73 @@
+import 'dart:convert';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:admin/utils/utils.dart';
+import 'package:admin/models/common.dart';
+
+
+class Hospital {
+  Hospital({required this.id, required this.name, required this.location, required this.city, required this.address, required this.timing, required this.services});
+
+  final String id;
+  final String name;
+  final Location location;
+  final String city;
+  final String address;
+  final Timing timing;
+  final List<String> services;
+
+  static Future<void> fetchAndStore() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+
+      final counter = await httpPostRequest(route: "/data/hospitals/updates/check", body: {});
+      if (prefs.getString("hospitals_counter") == counter) return;
+
+      final response = await httpPostRequest(route: "/data/hospitals/list", body: {});
+      await prefs.setString("hospitals", jsonEncode(response));
+      await prefs.setString("hospitals_counter", counter);
+    } catch(e) {
+      safePrint("Error fetching hospital data: $e");
+      Fluttertoast.showToast(msg: "Error fetching hospital data");
+    }
+  }
+
+  static Future<List<Hospital>> loadFromLocal() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final data = List.from(jsonDecode(prefs.getString("hospitals")!));
+
+      final List<Hospital> hospitals = data.map((d) => fromJSON(d)).toList();
+      return hospitals;
+    } catch(e) {
+      safePrint("Error loading hospital data: $e");
+      throw "Error loading hospital data";
+    }
+  }
+
+  static Hospital fromJSON(Map<String, dynamic> json) => Hospital(
+    id: json['_id'],
+    name: json['name'],
+    location: Location.fromJSON(json['location']),
+    city: json['city'],
+    address: json['address'],
+    timing: Timing.fromJSON(json['timing']),
+    services: List<String>.from(json['services']),
+  );
+
+  Map<String, dynamic> toJSON() => {
+    '_id': id,
+    'name': name,
+    'location': location.toJSON(),
+    'city': city,
+    'address': address,
+    'timing': timing.toJSON(),
+    'services': services,
+  };
+
+  @override
+  String toString() {
+    return 'Hospital(id:$id, name: $name, location: $location, address: $address, timing: $timing, services: $services)';
+  }
+}

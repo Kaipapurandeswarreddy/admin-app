@@ -1,0 +1,41 @@
+import 'package:get/get.dart';
+import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:loader_overlay/loader_overlay.dart';
+
+import 'package:admin/utils/utils.dart';
+import 'package:admin/pages/auth/verify/page.dart';
+
+
+final mobileRegEx = RegExp(r"[0-9]{10}");
+
+class LoginController extends GetxController {
+  final mobileController = TextEditingController();
+
+  Future<void> handleLogin() async {
+    if (!mobileRegEx.hasMatch(mobileController.text)) {
+      Fluttertoast.showToast(msg: "Invalid mobile number");
+      return;
+    }
+
+    try {
+      Get.context!.loaderOverlay.show();
+
+      final response = await httpPostRequest(
+        route: "/admin/auth/login/mobile",
+        body: {
+          "mobile": mobileController.text,
+        },
+      );
+      Get.offAll(() => VerifyLoginScreen(name: response["detail"], mobileNumber: mobileController.text));
+
+    } on HTTPException catch (e) {
+      Fluttertoast.showToast(msg: e.detail);
+    } catch (e) {
+      safePrint(e);
+      Fluttertoast.showToast(msg: "Unexpected error occurred, please try again!");
+    } finally {
+      Get.context!.loaderOverlay.hide();
+    }
+  }
+}

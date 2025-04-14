@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "539413138262",
+    "project_id": "ambigo-mobile",
+    "storage_bucket": "ambigo-mobile.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:539413138262:android:9858ffc1066ec7a47564f7",
+        "android_client_info": {
+          "package_name": "in.ambigo.admin"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBZcIl7KWjEljek08j2StLAvUmX4PZzUfw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
