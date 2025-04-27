@@ -1,10 +1,8 @@
 import 'dart:convert';
-import 'package:fluttertoast/fluttertoast.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:admin/utils/utils.dart';
 import 'package:admin/models/common.dart';
-
+import 'package:admin/utils/utils.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class Hospital {
   Hospital({required this.id, required this.name, required this.location, required this.city, required this.address, required this.timing, required this.services});
@@ -27,9 +25,8 @@ class Hospital {
       final response = await httpPostRequest(route: "/data/hospitals/list", body: {});
       await prefs.setString("hospitals", jsonEncode(response));
       await prefs.setString("hospitals_counter", counter);
-    } catch(e) {
+    } catch (e) {
       safePrint("Error fetching hospital data: $e");
-      Fluttertoast.showToast(msg: "Error fetching hospital data");
     }
   }
 
@@ -40,31 +37,31 @@ class Hospital {
 
       final List<Hospital> hospitals = data.map((d) => fromJSON(d)).toList();
       return hospitals;
-    } catch(e) {
+    } catch (e) {
       safePrint("Error loading hospital data: $e");
       throw "Error loading hospital data";
     }
   }
 
   static Hospital fromJSON(Map<String, dynamic> json) => Hospital(
-    id: json['_id'],
-    name: json['name'],
-    location: Location.fromJSON(json['location']),
-    city: json['city'],
-    address: json['address'],
-    timing: Timing.fromJSON(json['timing']),
-    services: List<String>.from(json['services']),
-  );
+        id: json['_id'],
+        name: json['name'],
+        location: Location.fromJSON(json['location']),
+        city: json['city'],
+        address: json['address'],
+        timing: Timing.fromJSON(json['timing']),
+        services: List<String>.from(json['services']),
+      );
 
   Map<String, dynamic> toJSON() => {
-    '_id': id,
-    'name': name,
-    'location': location.toJSON(),
-    'city': city,
-    'address': address,
-    'timing': timing.toJSON(),
-    'services': services,
-  };
+        '_id': id,
+        'name': name,
+        'location': location.toJSON(),
+        'city': city,
+        'address': address,
+        'timing': timing.toJSON(),
+        'services': services,
+      };
 
   @override
   String toString() {

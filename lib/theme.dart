@@ -25,9 +25,9 @@ final themeData = ThemeData(
       fontWeight: FontWeight.w700,
       color: colorScheme.onPrimary,
     ),
-    headlineMedium: GoogleFonts.emilysCandy(
-      fontSize: 50.sp,
-      fontWeight: FontWeight.w700,
+    headlineMedium: GoogleFonts.markaziText(
+      fontSize: 70.sp,
+      fontWeight: FontWeight.w600,
       color: colorScheme.primary,
     ),
     headlineSmall: GoogleFonts.arvo(

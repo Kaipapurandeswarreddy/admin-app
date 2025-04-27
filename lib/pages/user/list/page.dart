@@ -1,0 +1,87 @@
+import 'package:admin/models/user.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:geocoding/geocoding.dart';
+import 'package:get/get.dart';
+
+import 'controller.dart';
+
+class UserListScreen extends StatelessWidget {
+  UserListScreen({super.key});
+
+  final controller = Get.put(UserListController());
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          "Users",
+          style: context.textTheme.headlineMedium!.copyWith(color: Colors.white),
+        ),
+      ),
+      body: SingleChildScrollView(
+        child: Obx(() => Column(
+              children: controller.list.value.map((d) => UserTile(user: d)).toList(),
+            )),
+      ),
+    );
+  }
+}
+
+class UserTile extends StatelessWidget {
+  const UserTile({super.key, required this.user});
+
+  final User user;
+
+  Future<String> fetchCityName() async {
+    if (user.location == null) return "----";
+    final data = await placemarkFromCoordinates(user.location!.latitude, user.location!.longitude);
+    if (data.isNotEmpty) return data[0].locality ?? "----";
+    return "----";
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: () {},
+      child: Ink(
+        padding: EdgeInsets.symmetric(vertical: 30.h, horizontal: 60.w),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide()),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    user.name,
+                    style: context.textTheme.titleMedium,
+                  ),
+                  SizedBox(height: 10.h),
+                  Text(
+                    user.mobile,
+                    style: context.textTheme.labelMedium,
+                  ),
+                  SizedBox(height: 20.h),
+                  FutureBuilder<String>(
+                    initialData: "----",
+                    future: fetchCityName(),
+                    builder: (ctx, data) => Text(
+                      data.data ?? "----",
+                      style: context.textTheme.titleMedium,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.forward, size: 60.h),
+          ],
+        ),
+      ),
+    );
+  }
+}

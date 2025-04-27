@@ -1,0 +1,60 @@
+import 'package:admin/models/verified_driver.dart';
+import 'package:admin/pages/driver/verified/add/page.dart';
+import 'package:admin/pages/driver/verified/edit/page.dart';
+import 'package:admin/utils/utils.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:get/get.dart';
+import 'package:loader_overlay/loader_overlay.dart';
+
+class VerifiedDriverListController extends GetxController {
+  final list = Rx<List<VerifiedDriver>>([]);
+
+  @override
+  void onInit() {
+    super.onInit();
+    loadDrivers();
+  }
+
+  Future<void> loadDrivers() async {
+    try {
+      Get.context!.loaderOverlay.show();
+      final response = await httpPostRequest(route: "/admin/driver/list", body: {});
+      list.value = List.from(response).map((j) => VerifiedDriver.fromJSON(j)).toList();
+    } on HTTPException catch (e) {
+      Fluttertoast.showToast(msg: e.detail);
+    } catch (e) {
+      safePrint(e);
+      Fluttertoast.showToast(msg: "Unexpected error occurred, please try again!");
+    } finally {
+      Get.context!.loaderOverlay.hide();
+    }
+  }
+
+  Future<void> handleAdd() async {
+    await Get.to(() => VerifiedDriverAddScreen());
+    await loadDrivers();
+  }
+
+  Future<void> handleEdit(VerifiedDriver data) async {
+    try {
+      Get.context!.loaderOverlay.show();
+      final response = await httpPostRequest(
+        route: "/admin/driver/details",
+        body: {
+          "id": data.id,
+        },
+      );
+      data.details = DriverDetails.fromJSON(response);
+      Get.context!.loaderOverlay.hide();
+      await Get.to(() => VerifiedDriverEditScreen(driver: data));
+      await loadDrivers();
+    } on HTTPException catch (e) {
+      Fluttertoast.showToast(msg: e.detail);
+    } catch (e) {
+      safePrint(e);
+      Fluttertoast.showToast(msg: "Unexpected error occurred, please try again!");
+    } finally {
+      Get.context!.loaderOverlay.hide();
+    }
+  }
+}

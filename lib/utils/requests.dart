@@ -1,18 +1,19 @@
+import 'dart:convert';
+import 'dart:developer' as developer;
 import 'dart:io';
 
+import 'package:admin/pages/auth/login/page.dart';
 import 'package:admin/utils/utils.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
-import 'dart:convert';
-import 'dart:developer' as developer;
-
-import 'package:admin/pages/auth/login/page.dart';
 
 const String apiKey = "fnw4ua8bdueu5vckkhg56jaq8xy9m8";
 const String domain = "http://10.0.2.2:5000";
+// const String domain = "http://192.168.1.11:5000";
 // const String domain = "https://ambigo.in";
 
+// TODO: set condition if token is not found (all apps)
 Future<dynamic> httpPostRequest({
   required String route,
   required Map<String, dynamic> body,
@@ -36,7 +37,7 @@ Future<dynamic> httpPostRequest({
     if (response.statusCode == successCode) {
       return decodedResponse;
     } else if (response.statusCode == 401) {
-      developer.log("JWT token invalid $response");
+      developer.log("JWT token invalid ${response.body}");
       await prefs.remove("token");
       Get.offAll(() => LoginScreen());
       throw HTTPException(decodedResponse["detail"] ?? "Auth expired, please login");

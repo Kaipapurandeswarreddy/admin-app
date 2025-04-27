@@ -1,12 +1,19 @@
+import 'package:admin/pages/ambulance/list/page.dart';
+import 'package:admin/pages/auth/login/page.dart';
+import 'package:admin/pages/driver/unverified/list/page.dart';
+import 'package:admin/pages/driver/verified/list/page.dart';
+import 'package:admin/pages/hospitals/list/page.dart';
+import 'package:admin/pages/user/list/page.dart';
+import 'package:admin/utils/utils.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-
-import 'package:admin/pages/auth/login/page.dart';
 
 class CustomDrawer extends StatelessWidget {
-  const CustomDrawer({super.key});
+  CustomDrawer({super.key});
+
+  final controller = Get.put(CustomDrawerController());
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +47,7 @@ class CustomDrawer extends StatelessWidget {
                 ),
               ),
             ),
-            onTap: () {},
+            onTap: () => Get.to(() => HospitalListScreen()),
           ),
           ListTile(
             tileColor: context.theme.colorScheme.surface,
@@ -56,49 +63,50 @@ class CustomDrawer extends StatelessWidget {
                 ),
               ),
             ),
-            onTap: () {},
+            onTap: () => Get.to(() => AmbulanceListScreen()),
           ),
-          ExpansionTile(
-            collapsedBackgroundColor: context.theme.colorScheme.surface,
-            iconColor: context.theme.colorScheme.primary,
-            collapsedIconColor: context.theme.colorScheme.primary,
-            leading: Icon(Icons.people),
-            title: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20.w),
-              child: Text(
-                "Drivers",
-                overflow: TextOverflow.ellipsis,
-                style: context.textTheme.titleMedium!.copyWith(
-                  color: context.theme.colorScheme.primary,
-                ),
-              ),
-            ),
-            children: [
-              ListTile(
-                tileColor: context.theme.colorScheme.tertiary,
-                textColor: context.theme.colorScheme.onTertiary,
-                iconColor: context.theme.colorScheme.onTertiary,
-                titleTextStyle: context.textTheme.titleMedium,
+          Obx(() => ExpansionTile(
+                initiallyExpanded: controller.unvrfDriverUpdates.value,
+                collapsedBackgroundColor: context.theme.colorScheme.surface,
+                iconColor: context.theme.colorScheme.primary,
+                collapsedIconColor: context.theme.colorScheme.primary,
+                leading: Icon(Icons.people),
                 title: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 50.w),
-                  child: Text("Verified"),
+                  padding: EdgeInsets.symmetric(horizontal: 20.w),
+                  child: Text(
+                    "Drivers",
+                    overflow: TextOverflow.ellipsis,
+                    style: context.textTheme.titleMedium!.copyWith(
+                      color: context.theme.colorScheme.primary,
+                    ),
+                  ),
                 ),
-                onTap: () {},
-              ),
-              ListTile(
-                tileColor: context.theme.colorScheme.tertiary,
-                textColor: context.theme.colorScheme.onTertiary,
-                iconColor: context.theme.colorScheme.onTertiary,
-                titleTextStyle: context.textTheme.titleMedium,
-                trailing: Icon(Icons.notification_important),
-                title: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 50.w),
-                  child: Text("Pending"),
-                ),
-                onTap: () {},
-              ),
-            ],
-          ),
+                children: [
+                  ListTile(
+                    tileColor: context.theme.colorScheme.tertiary,
+                    textColor: context.theme.colorScheme.onTertiary,
+                    iconColor: context.theme.colorScheme.onTertiary,
+                    titleTextStyle: context.textTheme.titleMedium,
+                    title: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 50.w),
+                      child: Text("Verified"),
+                    ),
+                    onTap: () => Get.to(() => VerifiedDriverListScreen()),
+                  ),
+                  ListTile(
+                    tileColor: context.theme.colorScheme.tertiary,
+                    textColor: context.theme.colorScheme.onTertiary,
+                    iconColor: context.theme.colorScheme.onTertiary,
+                    titleTextStyle: context.textTheme.titleMedium,
+                    trailing: controller.unvrfDriverUpdates.value ? Icon(Icons.notification_important) : null,
+                    title: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 50.w),
+                      child: Text("Pending"),
+                    ),
+                    onTap: () => Get.to(() => UnvrfDriverListScreen()),
+                  ),
+                ],
+              )),
           ExpansionTile(
             collapsedBackgroundColor: context.theme.colorScheme.surface,
             iconColor: context.theme.colorScheme.primary,
@@ -164,7 +172,7 @@ class CustomDrawer extends StatelessWidget {
                 ),
               ),
             ),
-            onTap: () {},
+            onTap: () => Get.to(() => UserListScreen()),
           ),
           ListTile(
             tileColor: context.theme.colorScheme.primary,
@@ -193,59 +201,15 @@ class CustomDrawer extends StatelessWidget {
   }
 }
 
-class TestDrawer extends StatelessWidget {
-  const TestDrawer({super.key});
+class CustomDrawerController extends GetxController {
+  final unvrfDriverUpdates = false.obs;
 
   @override
-  Widget build(BuildContext context) {
-    final screenSize = MediaQuery.of(context).size;
-
-    return Drawer(
-      width: screenSize.width * 2 / 3,
-      child: ListView(
-        padding: EdgeInsets.zero,
-        shrinkWrap: true,
-        children: [
-          DrawerHeader(
-            margin: EdgeInsets.zero,
-            child: FlutterLogo(),
-          ),
-          ListTile(
-            title: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20),
-              child: Text("List 1"),
-            ),
-            onTap: () {},
-          ),
-          ExpansionTile(
-            title: Text("Expand me"),
-            children: [
-              ListTile(
-                title: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 40),
-                  child: Text("Child 1"),
-                ),
-                onTap: () {},
-              ),
-              ListTile(
-                title: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 40),
-                  child: Text("Child 2"),
-                ),
-                onTap: () {},
-              ),
-            ],
-          ),
-          ListTile(
-            tileColor: Colors.blueAccent,
-            title: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20),
-              child: Text("List 2"),
-            ),
-            onTap: () {},
-          ),
-        ],
-      ),
-    );
+  void onInit() {
+    super.onInit();
+    httpPostRequest(route: "/admin/driver/unverified/updates/counter", body: {}).then((response) async {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getString("unvrf_driver_counter") != response) unvrfDriverUpdates.value = true;
+    }).catchError((error) {});
   }
 }

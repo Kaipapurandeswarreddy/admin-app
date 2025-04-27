@@ -1,9 +1,7 @@
 import 'dart:convert';
-import 'package:fluttertoast/fluttertoast.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:admin/utils/utils.dart';
-import 'package:admin/models/common.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class AmbulanceType {
   AmbulanceType({required this.id, required this.name, required this.photo, required this.baseFare, required this.pricingTier});
@@ -24,9 +22,8 @@ class AmbulanceType {
       final response = await httpPostRequest(route: "/data/ambulance/types/list", body: {});
       await prefs.setString("amb_types", jsonEncode(response));
       await prefs.setString("amb_types_counter", counter);
-    } catch(e) {
+    } catch (e) {
       safePrint("Error fetching ambulance types data: $e");
-      Fluttertoast.showToast(msg: "Error fetching ambulance data");
     }
   }
 
@@ -37,7 +34,7 @@ class AmbulanceType {
 
       final List<AmbulanceType> ambTypes = data.map((d) => fromJSON(d)).toList();
       return ambTypes;
-    } catch(e) {
+    } catch (e) {
       safePrint("Error loading ambulance data: $e");
       throw "Error loading ambulance data";
     }
@@ -52,12 +49,12 @@ class AmbulanceType {
       );
 
   Map<String, dynamic> toJSON() => {
-    '_id': id,
-    'name': name,
-    'photo': photo,
-    'base_fare': baseFare,
-    'pricing_tier': pricingTier.map((p) => p.toJSON()).toList(),
-  };
+        '_id': id,
+        'name': name,
+        'photo': photo,
+        'base_fare': baseFare,
+        'pricing_tier': pricingTier.map((p) => p.toJSON()).toList(),
+      };
 
   @override
   String toString() {

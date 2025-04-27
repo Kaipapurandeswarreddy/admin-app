@@ -1,22 +1,47 @@
+import 'package:admin/models/ambulance_types.dart';
+import 'package:admin/models/hospital.dart';
+import 'package:admin/utils/utils.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
 import 'package:location/location.dart';
-import 'package:fluttertoast/fluttertoast.dart';
-
-import 'package:admin/utils/utils.dart';
-import 'package:admin/models/hospital.dart';
-import 'package:admin/models/ambulance_types.dart';
 
 class HomeController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    checkLocationService().then((location) => updateLocation(location)).catchError((error) {
-      Fluttertoast.showToast(msg: error.toString());
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      checkLocationService().then((location) => updateLocation(location)).catchError((error) {
+        Fluttertoast.showToast(msg: error.toString());
+      });
+      updateFcmToken();
 
-    // Load Data from Server
-    Hospital.fetchAndStore();
-    AmbulanceType.fetchAndStore();
+      // Load Data from Server
+      Hospital.fetchAndStore();
+      AmbulanceType.fetchAndStore();
+    });
+  }
+}
+
+Future<void> updateFcmToken() async {
+  try {
+    final fcmToken = await FirebaseMessaging.instance.getToken();
+    if (fcmToken != null) {
+      final response = await httpPostRequest(
+        route: "/admin/details/fcm/update",
+        body: {
+          "fcm_token": fcmToken,
+        },
+      );
+    } else {
+      throw Exception("Error fetching fcm token");
+    }
+  } on HTTPException catch (e) {
+    Fluttertoast.showToast(msg: e.detail);
+  } catch (e) {
+    safePrint(e);
+    Fluttertoast.showToast(msg: "Please enable notifications!!");
   }
 }
 
