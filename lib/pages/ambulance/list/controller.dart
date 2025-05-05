@@ -1,6 +1,7 @@
 import 'package:admin/models/ambulance_types.dart';
 import 'package:admin/pages/ambulance/edit/page.dart';
 import 'package:get/get.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 
 class AmbulanceListController extends GetxController {
   final ambulanceList = Rx<List<AmbulanceType>>([]);
@@ -12,8 +13,10 @@ class AmbulanceListController extends GetxController {
   }
 
   Future<void> loadAmbulances() async {
-    final list = await AmbulanceType.loadFromLocal();
-    ambulanceList.value = list;
+    Get.context!.loaderOverlay.show();
+    await AmbulanceType.fetchAndStore();
+    ambulanceList.value = await AmbulanceType.loadFromLocal();
+    Get.context!.loaderOverlay.hide();
   }
 
   // Future<void> handleDelete(AmbulanceType ambulance) async {

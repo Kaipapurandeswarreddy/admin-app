@@ -18,6 +18,7 @@ class HospitalEditScreen extends StatelessWidget {
     controller.selectedSpecialisations = hospital.services;
     controller.openingTime = hospital.timing.start;
     controller.closingTime = hospital.timing.end;
+    controller.alwaysOpen.value = hospital.alwaysOpen;
   }
 
   final Hospital hospital;
@@ -162,6 +163,21 @@ class HospitalEditScreen extends StatelessWidget {
                 onUpdate: (time) => controller.closingTime = time,
                 title: "Closing time:",
                 pickedTime: hospital.timing.end,
+              ),
+              SizedBox(height: 10.h),
+              Row(
+                children: [
+                  Obx(() => Checkbox(value: controller.alwaysOpen.value, onChanged: (value) => controller.alwaysOpen.value = value ?? false)),
+                  SizedBox(width: 50.w),
+                  Text(
+                    "Emergency always open",
+                    style: TextStyle(
+                      color: Colors.black,
+                      fontWeight: FontWeight.w400,
+                      fontSize: 40.sp,
+                    ),
+                  ),
+                ],
               ),
               SizedBox(height: 60.h),
               ElevatedButton(

@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:admin/models/ambulance_types.dart';
 import 'package:admin/utils/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -51,7 +50,6 @@ class AmbulanceAddController extends GetxController {
           ],
         },
       );
-      await AmbulanceType.fetchAndStore();
       Get.back();
     } on HTTPException catch (e) {
       Fluttertoast.showToast(msg: e.detail);

@@ -1,6 +1,5 @@
 import 'package:admin/models/hospital.dart';
 import 'package:admin/pages/hospitals/edit/page.dart';
-import 'package:admin/utils/confirmation.dart';
 import 'package:admin/utils/utils.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
@@ -16,7 +15,10 @@ class HospitalListController extends GetxController {
   }
 
   Future<void> loadHospitals() async {
-    await Hospital.loadFromLocal().then((value) => hospitals.value = value);
+    Get.context!.loaderOverlay.show();
+    await Hospital.fetchAndStore();
+    hospitals.value = await Hospital.loadFromLocal();
+    Get.context!.loaderOverlay.hide();
   }
 
   Future<void> handleDelete(Hospital hospital) async {

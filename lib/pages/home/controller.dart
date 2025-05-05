@@ -1,5 +1,3 @@
-import 'package:admin/models/ambulance_types.dart';
-import 'package:admin/models/hospital.dart';
 import 'package:admin/utils/utils.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
@@ -11,21 +9,18 @@ class HomeController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      checkLocationService().then((location) => updateLocation(location)).catchError((error) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await checkLocationService().then((location) => updateLocation(location)).catchError((error) {
         Fluttertoast.showToast(msg: error.toString());
       });
-      updateFcmToken();
-
-      // Load Data from Server
-      Hospital.fetchAndStore();
-      AmbulanceType.fetchAndStore();
+      await updateFcmToken();
     });
   }
 }
 
 Future<void> updateFcmToken() async {
   try {
+    await FirebaseMessaging.instance.requestPermission(alert: true, badge: true, sound: true);
     final fcmToken = await FirebaseMessaging.instance.getToken();
     if (fcmToken != null) {
       final response = await httpPostRequest(

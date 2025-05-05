@@ -5,7 +5,15 @@ import 'package:admin/utils/utils.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class Hospital {
-  Hospital({required this.id, required this.name, required this.location, required this.city, required this.address, required this.timing, required this.services});
+  Hospital(
+      {required this.id,
+      required this.name,
+      required this.location,
+      required this.city,
+      required this.address,
+      required this.timing,
+      required this.services,
+      required this.alwaysOpen});
 
   final String id;
   final String name;
@@ -13,6 +21,7 @@ class Hospital {
   final String city;
   final String address;
   final Timing timing;
+  final bool alwaysOpen;
   final List<String> services;
 
   static Future<void> fetchAndStore() async {
@@ -39,7 +48,7 @@ class Hospital {
       return hospitals;
     } catch (e) {
       safePrint("Error loading hospital data: $e");
-      throw "Error loading hospital data";
+      return [];
     }
   }
 
@@ -50,6 +59,7 @@ class Hospital {
         city: json['city'],
         address: json['address'],
         timing: Timing.fromJSON(json['timing']),
+        alwaysOpen: json["always_open"],
         services: List<String>.from(json['services']),
       );
 
@@ -60,6 +70,7 @@ class Hospital {
         'city': city,
         'address': address,
         'timing': timing.toJSON(),
+        'always_open': alwaysOpen,
         'services': services,
       };
 

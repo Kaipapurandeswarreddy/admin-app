@@ -36,7 +36,7 @@ class AmbulanceType {
       return ambTypes;
     } catch (e) {
       safePrint("Error loading ambulance data: $e");
-      throw "Error loading ambulance data";
+      return [];
     }
   }
 

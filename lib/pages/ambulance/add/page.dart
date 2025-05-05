@@ -34,11 +34,7 @@ class AmbulanceAddScreen extends StatelessWidget {
             SizedBox(height: 100.h),
             Row(
               children: [
-                Obx(() => CircleAvatar(
-                      radius: 100.h,
-                      backgroundColor: controller.imageData.value == null ? Colors.grey : null,
-                      backgroundImage: controller.imageData.value != null ? MemoryImage(controller.imageData.value!) : null,
-                    )),
+                Obx(() => controller.imageData.value != null ? Image.memory(controller.imageData.value!, height: 100.h, width: 100.h) : SizedBox()),
                 Spacer(),
                 IconButton(
                   onPressed: () async {

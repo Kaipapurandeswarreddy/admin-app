@@ -52,9 +52,22 @@ class _CustomTimePickerState extends State<CustomTimePicker> {
         if (pickedTime == null)
           ElevatedButton(
             onPressed: () async {
-              final time = await showTimePicker(context: context, initialTime: TimeOfDay.now());
+              final time = await showTimePicker(
+                context: context,
+                initialTime: TimeOfDay.now(),
+                builder: (context, child) {
+                  return MediaQuery(
+                    data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: false),
+                    child: child!,
+                  );
+                },
+              );
               if (time != null) {
-                final timeAsString = time.format(context);
+                final hour = time.hourOfPeriod == 0 ? 12 : time.hourOfPeriod;
+                final minute = time.minute.toString().padLeft(2, '0');
+                final period = time.period == DayPeriod.am ? 'AM' : 'PM';
+                final timeAsString = '$hour:$minute $period';
+
                 setState(() {
                   pickedTime = timeAsString;
                 });

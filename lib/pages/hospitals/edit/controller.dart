@@ -1,4 +1,3 @@
-import 'package:admin/models/hospital.dart';
 import 'package:admin/utils/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -21,6 +20,7 @@ class HospitalEditController extends GetxController {
   List<String> selectedSpecialisations = [];
   String openingTime = "";
   String closingTime = "";
+  final alwaysOpen = false.obs;
 
   Future<void> handleSubmit(String hospitalID) async {
     if (await _checkInvalidInputs()) return;
@@ -42,10 +42,10 @@ class HospitalEditController extends GetxController {
             "start": openingTime,
             "end": closingTime,
           },
+          "always_open": alwaysOpen.value,
           "services": selectedSpecialisations,
         },
       );
-      await Hospital.fetchAndStore();
       Get.back(result: "updated");
     } on HTTPException catch (e) {
       Fluttertoast.showToast(msg: e.detail);

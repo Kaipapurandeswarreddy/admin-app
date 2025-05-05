@@ -13,7 +13,6 @@ const String domain = "http://10.0.2.2:5000";
 // const String domain = "http://192.168.1.11:5000";
 // const String domain = "https://ambigo.in";
 
-// TODO: set condition if token is not found (all apps)
 Future<dynamic> httpPostRequest({
   required String route,
   required Map<String, dynamic> body,
