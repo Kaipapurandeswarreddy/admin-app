@@ -207,7 +207,7 @@ class CustomDrawerController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    httpPostRequest(route: "/admin/driver/unverified/updates/counter", body: {}).then((response) async {
+    httpPostRequest(route: "/api/admin/driver/unverified/updates/counter", body: {}).then((response) async {
       final prefs = await SharedPreferences.getInstance();
       if (prefs.getString("unvrf_driver_counter") != response) unvrfDriverUpdates.value = true;
     }).catchError((error) {});

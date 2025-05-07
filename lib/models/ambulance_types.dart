@@ -16,10 +16,10 @@ class AmbulanceType {
     try {
       final prefs = await SharedPreferences.getInstance();
 
-      final counter = await httpPostRequest(route: "/data/ambulance/types/updates/check", body: {});
+      final counter = await httpPostRequest(route: "/api/data/ambulance/types/updates/check", body: {});
       if (prefs.getString("amb_types_counter") == counter) return;
 
-      final response = await httpPostRequest(route: "/data/ambulance/types/list", body: {});
+      final response = await httpPostRequest(route: "/api/data/ambulance/types/list", body: {});
       await prefs.setString("amb_types", jsonEncode(response));
       await prefs.setString("amb_types_counter", counter);
     } catch (e) {

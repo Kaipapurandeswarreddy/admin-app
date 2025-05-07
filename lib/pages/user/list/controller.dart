@@ -16,7 +16,7 @@ class UserListController extends GetxController {
   Future<void> loadData() async {
     try {
       Get.context!.loaderOverlay.show();
-      final response = await httpPostRequest(route: "/admin/user/list", body: {});
+      final response = await httpPostRequest(route: "/api/admin/user/list", body: {});
       final temp = List.from(response).map((j) => User.fromJSON(j)).toList();
       list.value = temp;
     } on HTTPException catch (e) {

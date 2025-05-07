@@ -28,7 +28,7 @@ class HospitalListController extends GetxController {
     try {
       Get.context!.loaderOverlay.show();
       final response = await httpPostRequest(
-        route: "/admin/hospital/delete",
+        route: "/api/admin/hospital/delete",
         body: {
           "hospital_id": hospital.id,
         },

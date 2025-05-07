@@ -23,7 +23,7 @@ class VerifyLoginController extends GetxController {
       Get.context!.loaderOverlay.show();
 
       final response = await httpPostRequest(
-        route: "/admin/auth/login/mobile/verify",
+        route: "/api/admin/auth/login/mobile/verify",
         body: {
           "mobile": mobileNumber,
           "otp": otpController.text,

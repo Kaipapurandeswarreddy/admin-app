@@ -28,13 +28,13 @@ class HospitalEditController extends GetxController {
     try {
       Get.context!.loaderOverlay.show();
       final response = await httpPostRequest(
-        route: "/admin/hospital/update",
+        route: "/api/admin/hospital/update",
         body: {
           "_id": hospitalID,
           "name": nameController.text,
           "location": {
-            "latitude": latitudeController.text,
-            "longitude": longitudeController.text,
+            "type": "Point",
+            "coordinates": [double.parse(longitudeController.text), double.parse(latitudeController.text)],
           },
           "city": cityController.text,
           "address": addressController.text,

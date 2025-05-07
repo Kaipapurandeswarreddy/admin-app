@@ -1,3 +1,4 @@
+import 'package:admin/models/common.dart' as models;
 import 'package:admin/utils/utils.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
@@ -24,7 +25,7 @@ Future<void> updateFcmToken() async {
     final fcmToken = await FirebaseMessaging.instance.getToken();
     if (fcmToken != null) {
       final response = await httpPostRequest(
-        route: "/admin/details/fcm/update",
+        route: "/api/admin/details/fcm/update",
         body: {
           "fcm_token": fcmToken,
         },
@@ -43,11 +44,8 @@ Future<void> updateFcmToken() async {
 Future<void> updateLocation(LocationData location) async {
   try {
     final response = await httpPostRequest(
-      route: "/admin/details/location/update",
-      body: {
-        "latitude": location.latitude,
-        "longitude": location.longitude,
-      },
+      route: "/api/admin/details/location/update",
+      body: models.Location(latitude: location.latitude!, longitude: location.longitude!).toJSON(),
     );
   } on HTTPException catch (e) {
     Fluttertoast.showToast(msg: e.detail);

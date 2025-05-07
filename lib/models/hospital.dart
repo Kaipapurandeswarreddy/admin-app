@@ -28,10 +28,10 @@ class Hospital {
     try {
       final prefs = await SharedPreferences.getInstance();
 
-      final counter = await httpPostRequest(route: "/data/hospitals/updates/check", body: {});
+      final counter = await httpPostRequest(route: "/api/data/hospitals/updates/check", body: {});
       if (prefs.getString("hospitals_counter") == counter) return;
 
-      final response = await httpPostRequest(route: "/data/hospitals/list", body: {});
+      final response = await httpPostRequest(route: "/api/data/hospitals/list", body: {});
       await prefs.setString("hospitals", jsonEncode(response));
       await prefs.setString("hospitals_counter", counter);
     } catch (e) {

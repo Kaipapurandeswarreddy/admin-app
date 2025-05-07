@@ -28,12 +28,12 @@ class HospitalAddController extends GetxController {
     try {
       Get.context!.loaderOverlay.show();
       final response = await httpPostRequest(
-        route: "/admin/hospital/add",
+        route: "/api/admin/hospital/add",
         body: {
           "name": nameController.text,
           "location": {
-            "latitude": latitudeController.text,
-            "longitude": longitudeController.text,
+            "type": "Point",
+            "coordinates": [double.parse(longitudeController.text), double.parse(latitudeController.text)],
           },
           "city": cityController.text,
           "address": addressController.text,

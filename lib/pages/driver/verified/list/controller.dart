@@ -18,7 +18,7 @@ class VerifiedDriverListController extends GetxController {
   Future<void> loadDrivers() async {
     try {
       Get.context!.loaderOverlay.show();
-      final response = await httpPostRequest(route: "/admin/driver/list", body: {});
+      final response = await httpPostRequest(route: "/api/admin/driver/list", body: {});
       list.value = List.from(response).map((j) => VerifiedDriver.fromJSON(j)).toList();
     } on HTTPException catch (e) {
       Fluttertoast.showToast(msg: e.detail);
@@ -39,7 +39,7 @@ class VerifiedDriverListController extends GetxController {
     try {
       Get.context!.loaderOverlay.show();
       final response = await httpPostRequest(
-        route: "/admin/driver/details",
+        route: "/api/admin/driver/details",
         body: {
           "id": data.id,
         },
