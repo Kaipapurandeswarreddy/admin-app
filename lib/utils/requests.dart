@@ -9,9 +9,9 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 const String apiKey = "fnw4ua8bdueu5vckkhg56jaq8xy9m8";
-const String domain = "http://10.0.2.2:5000";
+// const String domain = "http://10.0.2.2:5000";
 // const String domain = "http://192.168.1.11:5000";
-// const String domain = "https://ambigo.in";
+const String domain = "https://ambigo.in";
 
 Future<dynamic> httpPostRequest({
   required String route,

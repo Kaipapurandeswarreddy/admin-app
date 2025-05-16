@@ -1,3 +1,4 @@
+import 'package:admin/models/ambulance_types.dart';
 import 'package:admin/models/common.dart' as models;
 import 'package:admin/utils/utils.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -15,6 +16,7 @@ class HomeController extends GetxController {
         Fluttertoast.showToast(msg: error.toString());
       });
       await updateFcmToken();
+      AmbulanceType.fetchAndStore();
     });
   }
 }

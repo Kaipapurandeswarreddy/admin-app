@@ -12,7 +12,7 @@ class User {
         id: json["_id"],
         mobile: json["mobile"],
         name: json["name"],
-        location: Location.fromJSON(json["location"]),
+        location: json["location"] != null ? Location.fromJSON(json["location"]) : null,
       );
 
   Map<String, dynamic> toJSON() => {

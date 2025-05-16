@@ -90,7 +90,7 @@ class VerifiedDriverEditScreen extends StatelessWidget {
                 title: "Proof of Identity",
                 hint: "eg: Aadhar, PAN",
                 image: base64Decode(driver.details!.poiImage),
-                onImageUpdate: (img) => controller.photo = base64Encode(img),
+                onImageUpdate: (img) => controller.poiImage = base64Encode(img),
               ),
               SizedBox(height: 40.h),
               CustomInputField(

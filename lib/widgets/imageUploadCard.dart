@@ -95,7 +95,7 @@ class _ImageUploadCardState extends State<ImageUploadCard> {
                           IconButton(
                             onPressed: () async {
                               final picker = ImagePicker();
-                              final picked = await picker.pickImage(source: ImageSource.camera);
+                              final picked = await picker.pickImage(source: ImageSource.camera, imageQuality: 70);
                               if (picked != null) {
                                 final bytes = await picked.readAsBytes();
                                 widget.onImageUpdate(bytes);
@@ -110,7 +110,7 @@ class _ImageUploadCardState extends State<ImageUploadCard> {
                           IconButton(
                             onPressed: () async {
                               final picker = ImagePicker();
-                              final picked = await picker.pickImage(source: ImageSource.gallery);
+                              final picked = await picker.pickImage(source: ImageSource.gallery, imageQuality: 50);
                               if (picked != null) {
                                 final bytes = await picked.readAsBytes();
                                 widget.onImageUpdate(bytes);
