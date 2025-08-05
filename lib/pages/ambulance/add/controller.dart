@@ -13,6 +13,7 @@ final decimalRegex = RegExp(r"^\d*\.?\d*$");
 class AmbulanceAddController extends GetxController {
   final nameController = TextEditingController();
   final imageData = Rx<Uint8List?>(null);
+  final helperIncluded = false.obs;
   final baseFareController = TextEditingController();
   final firstFareController = TextEditingController();
   final secondFareController = TextEditingController();
@@ -29,6 +30,7 @@ class AmbulanceAddController extends GetxController {
         body: {
           "name": nameController.text,
           "photo": base64Encode(imageData.value!),
+          "helper_included": helperIncluded.value,
           "base_fare": baseFareController.text,
           "pricing_tier": [
             {

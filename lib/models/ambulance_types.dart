@@ -4,13 +4,14 @@ import 'package:admin/utils/utils.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AmbulanceType {
-  AmbulanceType({required this.id, required this.name, required this.photo, required this.baseFare, required this.pricingTier});
+  AmbulanceType({required this.id, required this.name, required this.photo, required this.baseFare, required this.pricingTier, required this.helperIncluded});
 
   final String id;
   final String name;
   final String photo;
   final double baseFare;
   final List<PricingTier> pricingTier;
+  final bool helperIncluded;
 
   static Future<void> fetchAndStore() async {
     try {
@@ -46,6 +47,7 @@ class AmbulanceType {
         photo: json['photo'],
         baseFare: json['base_fare'],
         pricingTier: List.from(json['pricing_tier']).map((e) => PricingTier.fromJSON(e)).toList(),
+        helperIncluded: json['helper_included'],
       );
 
   Map<String, dynamic> toJSON() => {
@@ -54,6 +56,7 @@ class AmbulanceType {
         'photo': photo,
         'base_fare': baseFare,
         'pricing_tier': pricingTier.map((p) => p.toJSON()).toList(),
+        'helper_included': helperIncluded,
       };
 
   @override

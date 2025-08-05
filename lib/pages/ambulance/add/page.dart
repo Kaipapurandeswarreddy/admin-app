@@ -34,7 +34,18 @@ class AmbulanceAddScreen extends StatelessWidget {
             SizedBox(height: 100.h),
             Row(
               children: [
-                Obx(() => controller.imageData.value != null ? Image.memory(controller.imageData.value!, height: 100.h, width: 100.h) : SizedBox()),
+                Obx(
+                  () => controller.imageData.value != null
+                      ? Image.memory(controller.imageData.value!, height: 100.h, width: 100.h)
+                      : Text(
+                          "Pick Image",
+                          style: TextStyle(
+                            color: Colors.black,
+                            fontWeight: FontWeight.w400,
+                            fontSize: 40.sp,
+                          ),
+                        ),
+                ),
                 Spacer(),
                 IconButton(
                   onPressed: () async {
@@ -70,7 +81,22 @@ class AmbulanceAddScreen extends StatelessWidget {
             CostingTile(controller: controller.thirdFareController, title: "From 10 - 30 km", suffix: "rs/km"),
             SizedBox(height: 40.h),
             CostingTile(controller: controller.fourthFareController, title: "Above 30 km", suffix: "rs/km"),
-            SizedBox(height: 150.h),
+            SizedBox(height: 50.h),
+            Row(
+              children: [
+                Obx(() => Checkbox(value: controller.helperIncluded.value, onChanged: (value) => controller.helperIncluded.value = value ?? false)),
+                SizedBox(width: 50.w),
+                Text(
+                  "Helper included",
+                  style: TextStyle(
+                    color: Colors.black,
+                    fontWeight: FontWeight.w400,
+                    fontSize: 40.sp,
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: 50.h),
             ElevatedButton(
               onPressed: controller.handleSubmit,
               style: context.theme.elevatedButtonTheme.style,
