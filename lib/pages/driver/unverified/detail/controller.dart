@@ -29,7 +29,7 @@ class UnvrfDriverDetailsController extends GetxController {
 
     try {
       Get.context!.loaderOverlay.show();
-      final response = await httpPostRequest(
+      await httpPostRequest(
         route: "/api/admin/driver/unverified/accept",
         body: {
           "_id": data.id,
@@ -66,7 +66,7 @@ class UnvrfDriverDetailsController extends GetxController {
 
     try {
       Get.context!.loaderOverlay.show();
-      final response = await httpPostRequest(
+      await httpPostRequest(
         route: "/api/admin/driver/unverified/reject",
         body: {
           "driver_id": id,
@@ -109,7 +109,7 @@ class UnvrfDriverDetailsController extends GetxController {
 Future<String> getReason() async {
   final controller = TextEditingController();
 
-  final response = await showDialog(
+  await showDialog(
     context: Get.context!,
     barrierDismissible: false,
     builder: (ctx) => AlertDialog(

@@ -114,7 +114,6 @@ class BackgroundPaint extends CustomPainter {
     // Use the canvas to draw something
     var paint = Paint();
     paint.color = Color(0xA9FF520D);
-    var center = Offset(0, 0);
     canvas.drawOval(
       Rect.fromCenter(
         center: Offset.zero,

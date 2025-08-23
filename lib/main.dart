@@ -16,7 +16,7 @@ import 'theme.dart';
 Future<void> injectLogin() async {
   final prefs = await SharedPreferences.getInstance();
   await prefs.setString("token",
-      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiNjdmNTFhMzkwNjk4MTk2ZDVmNDY5OWI2IiwiZXhwaXJlcyI6MTc1MzkwNDg5MC4zMTQ5MDY4fQ.F6OEhDwcmvl-VNCsIG8tI_nBjp1MREfgeGPV_rP_qAg");
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiNjdmNTFhMzkwNjk4MTk2ZDVmNDY5OWI2IiwiZXhwaXJlcyI6MTc1NzU2MDc1My42NjI5OTMyfQ.tEeyx06WXH20zKGF0KBE0NZ22ys7WuJsjRkAXSJ8weU");
 }
 
 Future<bool> checkLogIn() async {

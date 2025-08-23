@@ -25,7 +25,7 @@ class AmbulanceAddController extends GetxController {
 
     try {
       Get.context!.loaderOverlay.show();
-      final response = await httpPostRequest(
+      await httpPostRequest(
         route: "/api/admin/ambulance/types/add",
         body: {
           "name": nameController.text,

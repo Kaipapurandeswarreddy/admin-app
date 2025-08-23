@@ -1,13 +1,18 @@
+import 'package:admin/models/ride.dart';
 import 'package:admin/pages/ambulance/list/page.dart';
 import 'package:admin/pages/auth/login/page.dart';
 import 'package:admin/pages/driver/unverified/list/page.dart';
+import 'package:admin/pages/driver/unverified/listAll.dart';
 import 'package:admin/pages/driver/verified/list/page.dart';
 import 'package:admin/pages/hospitals/list/page.dart';
+import 'package:admin/pages/rides/list/page.dart';
 import 'package:admin/pages/user/list/page.dart';
 import 'package:admin/utils/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class CustomDrawer extends StatelessWidget {
@@ -105,6 +110,17 @@ class CustomDrawer extends StatelessWidget {
                     ),
                     onTap: () => Get.to(() => UnvrfDriverListScreen()),
                   ),
+                  ListTile(
+                    tileColor: context.theme.colorScheme.tertiary,
+                    textColor: context.theme.colorScheme.onTertiary,
+                    iconColor: context.theme.colorScheme.onTertiary,
+                    titleTextStyle: context.textTheme.titleMedium,
+                    title: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 50.w),
+                      child: Text("Unverified"),
+                    ),
+                    onTap: () => Get.to(() => ListAllUnvrfDriversScreen()),
+                  ),
                 ],
               )),
           ExpansionTile(
@@ -132,7 +148,21 @@ class CustomDrawer extends StatelessWidget {
                   padding: EdgeInsets.symmetric(horizontal: 50.w),
                   child: Text("Completed"),
                 ),
-                onTap: () {},
+                onTap: () async {
+                  try {
+                    Get.context!.loaderOverlay.show();
+                    final response = await httpPostRequest(route: "/api/admin/rides/completed/list", body: {});
+                    final rides = List.from(response).map((j) => Ride.fromJSON(j)).toList();
+                    Get.to(() => RidesListScreen(title: "Completed Rides", rides: rides));
+                  } on HTTPException catch (e) {
+                    Fluttertoast.showToast(msg: e.detail);
+                  } catch (e) {
+                    safePrint(e);
+                    Fluttertoast.showToast(msg: "Unexpected error occurred, please try again!");
+                  } finally {
+                    Get.context?.loaderOverlay.hide();
+                  }
+                },
               ),
               ListTile(
                 tileColor: context.theme.colorScheme.tertiary,
@@ -143,18 +173,21 @@ class CustomDrawer extends StatelessWidget {
                   padding: EdgeInsets.symmetric(horizontal: 50.w),
                   child: Text("Ongoing"),
                 ),
-                onTap: () {},
-              ),
-              ListTile(
-                tileColor: context.theme.colorScheme.tertiary,
-                textColor: context.theme.colorScheme.onTertiary,
-                iconColor: context.theme.colorScheme.onTertiary,
-                titleTextStyle: context.textTheme.titleMedium,
-                title: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 50.w),
-                  child: Text("Interrupted"),
-                ),
-                onTap: () {},
+                onTap: () async {
+                  try {
+                    Get.context!.loaderOverlay.show();
+                    final response = await httpPostRequest(route: "/api/admin/rides/ongoing/list", body: {});
+                    final rides = List.from(response).map((j) => Ride.fromJSON(j)).toList();
+                    Get.to(() => RidesListScreen(title: "Ongoing Rides", rides: rides));
+                  } on HTTPException catch (e) {
+                    Fluttertoast.showToast(msg: e.detail);
+                  } catch (e) {
+                    safePrint(e);
+                    Fluttertoast.showToast(msg: "Unexpected error occurred, please try again!");
+                  } finally {
+                    Get.context?.loaderOverlay.hide();
+                  }
+                },
               ),
             ],
           ),

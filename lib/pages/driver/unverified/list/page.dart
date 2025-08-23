@@ -16,7 +16,7 @@ class UnvrfDriverListScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          "Unverified Drivers",
+          "Pending Drivers",
           style: context.textTheme.headlineMedium!.copyWith(color: Colors.white),
         ),
       ),

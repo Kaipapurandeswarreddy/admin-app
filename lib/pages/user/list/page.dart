@@ -1,6 +1,7 @@
 import 'package:admin/models/user.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:get/get.dart';
 
@@ -21,8 +22,15 @@ class UserListScreen extends StatelessWidget {
         ),
       ),
       body: SingleChildScrollView(
-        child: Obx(() => Column(
-              children: controller.list.value.map((d) => UserTile(user: d)).toList(),
+        child: Obx(() => SlidableAutoCloseBehavior(
+              child: Column(
+                children: controller.list.value
+                    .map((u) => UserTile(
+                          user: u,
+                          showRideHistory: () => controller.showRideHistory(u),
+                        ))
+                    .toList(),
+              ),
             )),
       ),
     );
@@ -30,9 +38,10 @@ class UserListScreen extends StatelessWidget {
 }
 
 class UserTile extends StatelessWidget {
-  const UserTile({super.key, required this.user});
+  const UserTile({super.key, required this.user, required this.showRideHistory});
 
   final User user;
+  final Function showRideHistory;
 
   Future<String> fetchCityName() async {
     if (user.location == null) return "----";
@@ -43,9 +52,21 @@ class UserTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () {},
-      child: Ink(
+    return Slidable(
+      key: const ValueKey(0),
+      startActionPane: ActionPane(
+        motion: const ScrollMotion(),
+        children: [
+          SlidableAction(
+            onPressed: (ctx) => showRideHistory(),
+            backgroundColor: Colors.blue,
+            foregroundColor: Colors.white,
+            icon: Icons.directions_car,
+            label: "Rides",
+          ),
+        ],
+      ),
+      child: Container(
         padding: EdgeInsets.symmetric(vertical: 30.h, horizontal: 60.w),
         decoration: BoxDecoration(
           border: Border(bottom: BorderSide()),

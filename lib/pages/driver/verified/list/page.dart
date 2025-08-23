@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:admin/models/ambulance_types.dart';
 import 'package:admin/models/verified_driver.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -41,9 +42,28 @@ class VerifiedDriverListScreen extends StatelessWidget {
       ),
       body: SingleChildScrollView(
         child: SlidableAutoCloseBehavior(
-          child: Obx(() => Column(
-                children: controller.list.value.map((d) => VerifiedDriverTile(driver: d, handleUpdate: controller.handleEdit)).toList(),
-              )),
+          child: FutureBuilder<List<AmbulanceType>>(
+            future: AmbulanceType.loadFromLocal(),
+            builder: (ctx, snp) {
+              if (snp.hasData) {
+                return Obx(
+                  () => Column(
+                    children: controller.list.value.map((d) {
+                      final vType = snp.data!.firstWhere((t) => t.id == d.vehicleType);
+                      return VerifiedDriverTile(
+                        driver: d,
+                        vehicleType: vType.name,
+                        handleUpdate: () => controller.handleEdit(d),
+                        handleDelete: () => controller.handleDelete(d),
+                        showRideHistory: () => controller.showRideHistory(d),
+                      );
+                    }).toList(),
+                  ),
+                );
+              }
+              return SizedBox();
+            },
+          ),
         ),
       ),
     );
@@ -51,10 +71,13 @@ class VerifiedDriverListScreen extends StatelessWidget {
 }
 
 class VerifiedDriverTile extends StatelessWidget {
-  const VerifiedDriverTile({super.key, required this.driver, required this.handleUpdate});
+  const VerifiedDriverTile({super.key, required this.driver, required this.handleUpdate, required this.vehicleType, required this.handleDelete, required this.showRideHistory});
 
   final VerifiedDriver driver;
-  final Function(VerifiedDriver) handleUpdate;
+  final String vehicleType;
+  final Function handleUpdate;
+  final Function handleDelete;
+  final Function showRideHistory;
 
   Future<String> fetchCityName() async {
     if (driver.location == null) return "----";
@@ -67,15 +90,34 @@ class VerifiedDriverTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Slidable(
       key: const ValueKey(0),
-      endActionPane: ActionPane(
+      startActionPane: ActionPane(
         motion: const ScrollMotion(),
         children: [
           SlidableAction(
-            onPressed: (ctx) => handleUpdate(driver),
+            onPressed: (ctx) => showRideHistory(),
+            backgroundColor: Colors.blue,
+            foregroundColor: Colors.white,
+            icon: Icons.directions_car,
+            label: "Rides",
+          ),
+          SlidableAction(
+            onPressed: (ctx) => handleUpdate(),
             backgroundColor: Colors.green,
             foregroundColor: Colors.white,
             icon: Icons.edit,
             label: "Edit",
+          ),
+        ],
+      ),
+      endActionPane: ActionPane(
+        motion: const ScrollMotion(),
+        children: [
+          SlidableAction(
+            onPressed: (ctx) => handleDelete(),
+            backgroundColor: Colors.red,
+            foregroundColor: Colors.white,
+            icon: Icons.cancel_outlined,
+            label: "Ban",
           ),
         ],
       ),
@@ -103,6 +145,11 @@ class VerifiedDriverTile extends StatelessWidget {
                 Text(
                   driver.mobile,
                   style: context.textTheme.labelMedium,
+                ),
+                SizedBox(height: 10.h),
+                Text(
+                  vehicleType,
+                  style: context.textTheme.titleMedium,
                 ),
                 SizedBox(height: 20.h),
                 FutureBuilder<String>(

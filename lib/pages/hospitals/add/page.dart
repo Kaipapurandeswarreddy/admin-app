@@ -49,16 +49,13 @@ class HospitalAddScreen extends StatelessWidget {
               MultiSelectDropdown(
                 options: [
                   DropDownValue(label: "Cardiology", value: "Cardiology"),
-                  DropDownValue(
-                    label: "Orthopedics",
-                    value: "Orthopedics",
-                  ),
-                  DropDownValue(
-                    label: "Gynecology",
-                    value: "Gynecology",
-                  ),
+                  DropDownValue(label: "Orthopedics", value: "Orthopedics"),
+                  DropDownValue(label: "Gynecology", value: "Gynecology"),
                   DropDownValue(label: "Gastroenterology", value: "Gastroenterology"),
                   DropDownValue(label: "Neurology", value: "Neurology"),
+                  DropDownValue(label: "Radiology", value: "Radiology"),
+                  DropDownValue(label: "Pediatrician", value: "Pediatrician"),
+                  DropDownValue(label: "General Surgeon", value: "General Surgeon"),
                 ],
                 onSelectChange: (list) => controller.selectedSpecialisations = list,
               ),

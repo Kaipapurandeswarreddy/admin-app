@@ -43,6 +43,7 @@ Future<dynamic> httpPostRequest({
     } else {
       throw HTTPException(decodedResponse["detail"] ?? "Server error, try again");
     }
+  // ignore: unused_catch_clause
   } on HTTPException catch (e) {
     rethrow;
   } on SocketException {

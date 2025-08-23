@@ -27,7 +27,7 @@ class HospitalEditController extends GetxController {
 
     try {
       Get.context!.loaderOverlay.show();
-      final response = await httpPostRequest(
+      await httpPostRequest(
         route: "/api/admin/hospital/update",
         body: {
           "_id": hospitalID,
