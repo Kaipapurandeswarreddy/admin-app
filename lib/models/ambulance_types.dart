@@ -4,7 +4,17 @@ import 'package:admin/utils/utils.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AmbulanceType {
-  AmbulanceType({required this.id, required this.name, required this.photo, required this.baseFare, required this.pricingTier, required this.helperIncluded});
+  AmbulanceType({
+    required this.id,
+    required this.name,
+    required this.photo,
+    required this.baseFare,
+    required this.pricingTier,
+    required this.helperIncluded,
+    required this.otpRequired,
+    required this.listingThreshold,
+    required this.driverShare,
+  });
 
   final String id;
   final String name;
@@ -12,6 +22,9 @@ class AmbulanceType {
   final double baseFare;
   final List<PricingTier> pricingTier;
   final bool helperIncluded;
+  final bool otpRequired;
+  final double listingThreshold;
+  final double driverShare;
 
   static Future<void> fetchAndStore() async {
     try {
@@ -48,6 +61,9 @@ class AmbulanceType {
         baseFare: json['base_fare'],
         pricingTier: List.from(json['pricing_tier']).map((e) => PricingTier.fromJSON(e)).toList(),
         helperIncluded: json['helper_included'],
+        otpRequired: json['otp_required'],
+        listingThreshold: json['listing_threshold'],
+        driverShare: json['driver_share'],
       );
 
   Map<String, dynamic> toJSON() => {
@@ -57,6 +73,9 @@ class AmbulanceType {
         'base_fare': baseFare,
         'pricing_tier': pricingTier.map((p) => p.toJSON()).toList(),
         'helper_included': helperIncluded,
+        'otp_required': otpRequired,
+        'listing_threshold': listingThreshold,
+        'driver_share': driverShare,
       };
 
   @override

@@ -10,18 +10,25 @@ import 'package:loader_overlay/loader_overlay.dart';
 
 class VerifiedDriverListController extends GetxController {
   final list = Rx<List<VerifiedDriver>>([]);
+  final skip = 0.obs;
+  final total = 0.obs;
 
   @override
   void onInit() {
     super.onInit();
     loadDrivers();
+    ever(skip, (_) => loadDrivers());
   }
 
   Future<void> loadDrivers() async {
     try {
       Get.context!.loaderOverlay.show();
-      final response = await httpPostRequest(route: "/api/admin/driver/list", body: {});
-      list.value = List.from(response).map((j) => VerifiedDriver.fromJSON(j)).toList();
+      final response = await httpPostRequest(
+        route: "/api/admin/driver/list",
+        body: {"skip": skip.value},
+      );
+      list.value = List.from(response["data"]).map((j) => VerifiedDriver.fromJSON(j)).toList();
+      total.value = response["total"];
     } on HTTPException catch (e) {
       Fluttertoast.showToast(msg: e.detail);
     } catch (e) {

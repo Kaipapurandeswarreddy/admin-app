@@ -19,6 +19,9 @@ class AmbulanceEditController extends GetxController {
   final secondFareController = TextEditingController();
   final thirdFareController = TextEditingController();
   final fourthFareController = TextEditingController();
+  final otpRequired = false.obs;
+  final driverShareController = TextEditingController();
+  final listingThresholdController = TextEditingController();
 
   Future<void> handleSubmit(String id) async {
     if (checkInvalidInputs()) return;
@@ -32,6 +35,9 @@ class AmbulanceEditController extends GetxController {
           "name": nameController.text,
           "photo": base64Encode(imageData.value!),
           "helper_included": helperIncluded.value,
+          "otp_required": otpRequired.value,
+          "driver_share": driverShareController.text,
+          "listing_threshold": listingThresholdController.text,
           "base_fare": baseFareController.text,
           "pricing_tier": [
             {
@@ -91,6 +97,15 @@ class AmbulanceEditController extends GetxController {
     }
     if (!decimalRegex.hasMatch(fourthFareController.text)) {
       Fluttertoast.showToast(msg: "Invalid fare for above 30 km");
+      return true;
+    }
+    final driverShareDouble = double.tryParse(driverShareController.text);
+    if (driverShareDouble == null || driverShareDouble < 0 || driverShareDouble > 100) {
+      Fluttertoast.showToast(msg: "Invalid driver share");
+      return true;
+    }
+    if (!decimalRegex.hasMatch(listingThresholdController.text)) {
+      Fluttertoast.showToast(msg: "Invalid distance threshold");
       return true;
     }
 

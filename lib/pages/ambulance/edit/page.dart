@@ -19,6 +19,9 @@ class AmbulanceEditScreen extends StatelessWidget {
     controller.thirdFareController.text = ambulanceType.pricingTier[2].costPerKm.toString();
     controller.fourthFareController.text = ambulanceType.pricingTier[3].costPerKm.toString();
     controller.helperIncluded.value = ambulanceType.helperIncluded;
+    controller.otpRequired.value = ambulanceType.otpRequired;
+    controller.driverShareController.text = ambulanceType.driverShare.toString();
+    controller.listingThresholdController.text = ambulanceType.listingThreshold.toString();
   }
 
   final AmbulanceType ambulanceType;
@@ -118,7 +121,25 @@ class AmbulanceEditScreen extends StatelessWidget {
                 ),
               ],
             ),
-            SizedBox(height: 50.h),
+            Row(
+              children: [
+                Obx(() => Checkbox(value: controller.otpRequired.value, onChanged: (value) => controller.otpRequired.value = value ?? false)),
+                SizedBox(width: 50.w),
+                Text(
+                  "OTP Required",
+                  style: TextStyle(
+                    color: Colors.black,
+                    fontWeight: FontWeight.w400,
+                    fontSize: 40.sp,
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: 40.h),
+            CostingTile(controller: controller.driverShareController, title: "Driver Share (1-100)", suffix: "%"),
+            SizedBox(height: 40.h),
+            CostingTile(controller: controller.listingThresholdController, title: "Distance threshold for\nlisting available rides", suffix: "km"),
+            SizedBox(height: 80.h),
             ElevatedButton(
               onPressed: () => controller.handleSubmit(ambulanceType.id),
               style: context.theme.elevatedButtonTheme.style,

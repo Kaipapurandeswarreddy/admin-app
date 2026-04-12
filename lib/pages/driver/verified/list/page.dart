@@ -48,16 +48,39 @@ class VerifiedDriverListScreen extends StatelessWidget {
               if (snp.hasData) {
                 return Obx(
                   () => Column(
-                    children: controller.list.value.map((d) {
-                      final vType = snp.data!.firstWhere((t) => t.id == d.vehicleType);
-                      return VerifiedDriverTile(
-                        driver: d,
-                        vehicleType: vType.name,
-                        handleUpdate: () => controller.handleEdit(d),
-                        handleDelete: () => controller.handleDelete(d),
-                        showRideHistory: () => controller.showRideHistory(d),
-                      );
-                    }).toList(),
+                    children: [
+                      ...controller.list.value.map((d) {
+                        final vType = snp.data!.firstWhere((t) => t.id == d.vehicleType);
+                        return VerifiedDriverTile(
+                          driver: d,
+                          vehicleType: vType.name,
+                          handleUpdate: () => controller.handleEdit(d),
+                          handleDelete: () => controller.handleDelete(d),
+                          showRideHistory: () => controller.showRideHistory(d),
+                        );
+                      }),
+                      Padding(
+                        padding: EdgeInsets.symmetric(vertical: 50.h, horizontal: 100.w),
+                        child: Row(
+                          children: [
+                            IconButton(
+                              onPressed: controller.skip.value == 0 ? null : () => controller.skip.value -= 10,
+                              icon: Icon(Icons.keyboard_double_arrow_left),
+                            ),
+                            Spacer(),
+                            Text(
+                              "${controller.skip.value + 1} - ${controller.skip.value + 10} of ${controller.total.value}",
+                              style: context.textTheme.titleMedium,
+                            ),
+                            Spacer(),
+                            IconButton(
+                              onPressed: controller.skip.value + 10 > controller.total.value ? null : () => controller.skip.value += 10,
+                              icon: Icon(Icons.keyboard_double_arrow_right),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 );
               }
