@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:pinput/pinput.dart';
 
 import 'controller.dart';
 
@@ -40,26 +41,24 @@ class VerifyLoginScreen extends StatelessWidget {
                   style: context.textTheme.titleMedium,
                 ),
                 SizedBox(height: 150.h),
-                TextField(
+                Pinput(
                   controller: controller.otpController,
-                  keyboardType: TextInputType.number,
-                  style: context.textTheme.titleMedium,
-                  decoration: InputDecoration(
-                    border: OutlineInputBorder(
-                      borderSide: BorderSide.none,
-                      gapPadding: 0,
-                      borderRadius: BorderRadius.circular(30.r),
+                  length: 6,
+                  autofocus: true,
+                  defaultPinTheme: PinTheme(
+                    width: 120.w,
+                    height: 150.h,
+                    textStyle: context.textTheme.titleLarge,
+                    decoration: BoxDecoration(
+                      color: const Color(0x6BE7E7E7),
+                      borderRadius: BorderRadius.circular(20.r),
                     ),
-                    filled: true,
-                    fillColor: Color(0x6BE7E7E7),
-                    prefixIcon: Icon(Icons.timer),
-                    prefixIconConstraints: BoxConstraints(
-                      minWidth: 200.w,
-                    ),
-                    prefixIconColor: Colors.black54,
-                    labelText: "Enter OTP",
-                    labelStyle: context.textTheme.labelMedium,
                   ),
+                  onCompleted: (code) {
+                    if (code.length == 6) {
+                      controller.handleSubmit();
+                    }
+                  },
                 ),
                 SizedBox(height: 200.h),
                 Text(
