@@ -63,11 +63,14 @@ class HospitalListScreen extends StatelessWidget {
           ),
         ),
       ),
-      body: SingleChildScrollView(
-        child: SlidableAutoCloseBehavior(
-          child: Obx(() => Column(
-                children: controller.hospitals.value.map((h) => HospitalTile(hospital: h, handleEdit: controller.handleEdit, handleDelete: controller.handleDelete)).toList(),
-              )),
+      body: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          child: SlidableAutoCloseBehavior(
+            child: Obx(() => Column(
+                  children: controller.hospitals.value.map((h) => HospitalTile(hospital: h, handleEdit: controller.handleEdit, handleDelete: controller.handleDelete)).toList(),
+                )),
+          ),
         ),
       ),
     );

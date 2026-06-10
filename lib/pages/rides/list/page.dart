@@ -19,13 +19,16 @@ class RidesListScreen extends StatelessWidget {
           style: context.textTheme.headlineMedium!.copyWith(color: Colors.white),
         ),
       ),
-      body: Scrollbar(
-        thickness: 5,
-        trackVisibility: true,
-        thumbVisibility: true,
-        child: SingleChildScrollView(
-          child: Column(
-            children: rides.map((r) => RideDataTile(data: r)).toList(),
+      body: SafeArea(
+        top: false,
+        child: Scrollbar(
+          thickness: 5,
+          trackVisibility: true,
+          thumbVisibility: true,
+          child: SingleChildScrollView(
+            child: Column(
+              children: rides.map((r) => RideDataTile(data: r)).toList(),
+            ),
           ),
         ),
       ),

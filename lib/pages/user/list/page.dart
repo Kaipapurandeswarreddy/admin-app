@@ -21,17 +21,20 @@ class UserListScreen extends StatelessWidget {
           style: context.textTheme.headlineMedium!.copyWith(color: Colors.white),
         ),
       ),
-      body: SingleChildScrollView(
-        child: Obx(() => SlidableAutoCloseBehavior(
-              child: Column(
-                children: controller.list.value
-                    .map((u) => UserTile(
-                          user: u,
-                          showRideHistory: () => controller.showRideHistory(u),
-                        ))
-                    .toList(),
-              ),
-            )),
+      body: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          child: Obx(() => SlidableAutoCloseBehavior(
+                child: Column(
+                  children: controller.list.value
+                      .map((u) => UserTile(
+                            user: u,
+                            showRideHistory: () => controller.showRideHistory(u),
+                          ))
+                      .toList(),
+                ),
+              )),
+        ),
       ),
     );
   }

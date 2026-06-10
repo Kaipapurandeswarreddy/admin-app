@@ -20,10 +20,13 @@ class UnvrfDriverListScreen extends StatelessWidget {
           style: context.textTheme.headlineMedium!.copyWith(color: Colors.white),
         ),
       ),
-      body: SingleChildScrollView(
-        child: Obx(() => Column(
-              children: controller.list.value.map((d) => UnvrfDriverTile(driver: d, handleClick: controller.goToDetailsScreen)).toList(),
-            )),
+      body: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          child: Obx(() => Column(
+                children: controller.list.value.map((d) => UnvrfDriverTile(driver: d, handleClick: controller.goToDetailsScreen)).toList(),
+              )),
+        ),
       ),
     );
   }

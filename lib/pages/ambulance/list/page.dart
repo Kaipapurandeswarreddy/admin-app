@@ -42,11 +42,14 @@ class AmbulanceListScreen extends StatelessWidget {
           ),
         ),
       ),
-      body: SingleChildScrollView(
-        child: SlidableAutoCloseBehavior(
-          child: Obx(() => Column(
-                children: controller.ambulanceList.value.map((a) => AmbulanceTile(ambulance: a, handleEdit: controller.handleUpdate)).toList(),
-              )),
+      body: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          child: SlidableAutoCloseBehavior(
+            child: Obx(() => Column(
+                  children: controller.ambulanceList.value.map((a) => AmbulanceTile(ambulance: a, handleEdit: controller.handleUpdate)).toList(),
+                )),
+          ),
         ),
       ),
     );
