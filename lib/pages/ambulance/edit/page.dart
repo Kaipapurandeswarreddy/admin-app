@@ -36,19 +36,16 @@ class AmbulanceEditScreen extends StatelessWidget {
           style: context.textTheme.headlineMedium!.copyWith(color: Colors.white),
         ),
       ),
-      body: SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(vertical: 50.h, horizontal: 50.w),
-          child: Column(
-            children: [
-              Text(
-                "ID: ${ambulanceType.id}",
-                style: TextStyle(
-                  color: Colors.black,
-                  fontWeight: FontWeight.w400,
-                  fontSize: 40.sp,
-                ),
+      body: SingleChildScrollView(
+        padding: EdgeInsets.symmetric(vertical: 50.h, horizontal: 50.w),
+        child: Column(
+          children: [
+            Text(
+              "ID: ${ambulanceType.id}",
+              style: TextStyle(
+                color: Colors.black,
+                fontWeight: FontWeight.w400,
+                fontSize: 40.sp,
               ),
             ),
             SizedBox(height: 50.h),
@@ -148,18 +145,6 @@ class AmbulanceEditScreen extends StatelessWidget {
               style: context.theme.elevatedButtonTheme.style,
               child: Row(
                 children: [
-                  Obx(
-                    () => controller.imageData.value != null
-                        ? Image.memory(controller.imageData.value!, height: 100.h, width: 100.h)
-                        : Text(
-                            "Pick Image",
-                            style: TextStyle(
-                              color: Colors.black,
-                              fontWeight: FontWeight.w400,
-                              fontSize: 40.sp,
-                            ),
-                          ),
-                  ),
                   Spacer(),
                   Icon(Icons.add),
                   SizedBox(width: 40.w),
@@ -169,67 +154,8 @@ class AmbulanceEditScreen extends StatelessWidget {
                   Spacer(),
                 ],
               ),
-              SizedBox(height: 150.h),
-              CostingTile(controller: controller.baseFareController, title: "Base Fare", suffix: "rs       "),
-              SizedBox(height: 40.h),
-              CostingTile(controller: controller.firstFareController, title: "Below 3 km", suffix: "rs/km"),
-              SizedBox(height: 40.h),
-              CostingTile(controller: controller.secondFareController, title: "From 3 - 10 km", suffix: "rs/km"),
-              SizedBox(height: 40.h),
-              CostingTile(controller: controller.thirdFareController, title: "From 10 - 30 km", suffix: "rs/km"),
-              SizedBox(height: 40.h),
-              CostingTile(controller: controller.fourthFareController, title: "Above 30 km", suffix: "rs/km"),
-              SizedBox(height: 50.h),
-              Row(
-                children: [
-                  Obx(() => Checkbox(value: controller.helperIncluded.value, onChanged: (value) => controller.helperIncluded.value = value ?? false)),
-                  SizedBox(width: 50.w),
-                  Text(
-                    "Helper included",
-                    style: TextStyle(
-                      color: Colors.black,
-                      fontWeight: FontWeight.w400,
-                      fontSize: 40.sp,
-                    ),
-                  ),
-                ],
-              ),
-              Row(
-                children: [
-                  Obx(() => Checkbox(value: controller.otpRequired.value, onChanged: (value) => controller.otpRequired.value = value ?? false)),
-                  SizedBox(width: 50.w),
-                  Text(
-                    "OTP Required",
-                    style: TextStyle(
-                      color: Colors.black,
-                      fontWeight: FontWeight.w400,
-                      fontSize: 40.sp,
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 40.h),
-              CostingTile(controller: controller.driverShareController, title: "Driver Share (1-100)", suffix: "%"),
-              SizedBox(height: 40.h),
-              CostingTile(controller: controller.listingThresholdController, title: "Distance threshold for\nlisting available rides", suffix: "km"),
-              SizedBox(height: 80.h),
-              ElevatedButton(
-                onPressed: () => controller.handleSubmit(ambulanceType.id),
-                style: context.theme.elevatedButtonTheme.style,
-                child: Row(
-                  children: [
-                    Spacer(),
-                    Icon(Icons.add),
-                    SizedBox(width: 40.w),
-                    Text("Submit"),
-                    SizedBox(width: 40.w),
-                    Icon(Icons.add),
-                    Spacer(),
-                  ],
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

@@ -26,58 +26,45 @@ class LoginScreen extends StatelessWidget {
                 //   size: MediaQuery.of(context).size,
                 //   painter: BackgroundPaint(),
                 // ),
-                SafeArea(
-                  child: Padding(
-                    padding: EdgeInsets.all(100.w),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        SizedBox(height: 150.h),
-                        Center(
-                          child: Image.asset(
-                            "assets/ambigo/logo_orange.jpg",
-                            height: 500.h,
-                          ),
+                Padding(
+                  padding: EdgeInsets.all(100.w),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SizedBox(height: 150.h),
+                      Center(
+                        child: Image.asset(
+                          "assets/ambigo/logo_orange.jpg",
+                          height: 500.h,
                         ),
-                        SizedBox(height: 200.h),
-                        TextField(
-                          controller: controller.mobileController,
-                          keyboardType: TextInputType.phone,
-                          style: context.textTheme.titleMedium,
-                          decoration: InputDecoration(
-                            border: OutlineInputBorder(
-                              borderSide: BorderSide.none,
-                              gapPadding: 0,
-                              borderRadius: BorderRadius.circular(30.r),
-                            ),
-                            filled: true,
-                            fillColor: Color(0x6BE7E7E7),
-                            prefixIcon: Icon(Icons.phone_iphone),
-                            prefixIconConstraints: BoxConstraints(
-                              minWidth: 200.w,
-                            ),
-                            prefixIconColor: Colors.black54,
-                            labelText: "Enter Mobile Number",
-                            labelStyle: context.textTheme.labelMedium,
+                      ),
+                      SizedBox(height: 200.h),
+                      TextField(
+                        controller: controller.mobileController,
+                        keyboardType: TextInputType.phone,
+                        style: context.textTheme.titleMedium,
+                        decoration: InputDecoration(
+                          border: OutlineInputBorder(
+                            borderSide: BorderSide.none,
+                            gapPadding: 0,
+                            borderRadius: BorderRadius.circular(30.r),
                           ),
-                        ),
-                        SizedBox(height: 200.h),
-                        ElevatedButton(
-                          onPressed: controller.handleLogin,
-                          style: context.theme.elevatedButtonTheme.style,
-                          child: Row(
-                            children: [
-                              Spacer(),
-                              Text("Get OTP"),
-                              SizedBox(width: 40.w),
-                              Icon(Icons.mail),
-                              Spacer(),
-                            ],
+                          filled: true,
+                          fillColor: Color(0x6BE7E7E7),
+                          prefixIcon: Icon(Icons.phone_iphone),
+                          prefixIconConstraints: BoxConstraints(
+                            minWidth: 200.w,
                           ),
+                          prefixIconColor: Colors.black54,
+                          labelText: "Enter Mobile Number",
+                          labelStyle: context.textTheme.labelMedium,
                         ),
-                        Spacer(),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                      ),
+                      SizedBox(height: 200.h),
+                      ElevatedButton(
+                        onPressed: controller.handleLogin,
+                        style: context.theme.elevatedButtonTheme.style,
+                        child: Row(
                           children: [
                             Spacer(),
                             Text("get_otp".tr),
