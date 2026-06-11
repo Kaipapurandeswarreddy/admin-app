@@ -75,7 +75,7 @@ class VerifyLoginScreen extends StatelessWidget {
                       Spacer(),
                       Icon(Icons.login),
                       SizedBox(width: 40.w),
-                      Text("Login"),
+                      Text("login".tr),
                       Spacer(),
                     ],
                   ),
@@ -88,17 +88,17 @@ class VerifyLoginScreen extends StatelessWidget {
                       onPressed: () async {
                         await launchUrl(Uri.parse("https://ambigo.in/privacy-policy"));
                       },
-                      child: Text("Privacy Policy", style: context.textTheme.labelMedium),
+                      child: Text("privacy_policy".tr, style: context.textTheme.labelMedium),
                     ),
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: 20.w),
-                      child: Text("|", style: context.textTheme.labelMedium),
+                      child: Text("empty_key".tr, style: context.textTheme.labelMedium),
                     ),
                     TextButton(
                       onPressed: () async {
                         await launchUrl(Uri.parse("https://ambigo.in/terms-conditions"));
                       },
-                      child: Text("Terms & Conditions", style: context.textTheme.labelMedium),
+                      child: Text("terms_conditions".tr, style: context.textTheme.labelMedium),
                     ),
                   ],
                 ),

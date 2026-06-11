@@ -17,7 +17,7 @@ class HospitalAddScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          "Add Hospital",
+          "Add Hospital".tr,
           style: context.textTheme.headlineMedium!.copyWith(color: Colors.white),
         ),
       ),
@@ -31,14 +31,14 @@ class HospitalAddScreen extends StatelessWidget {
             children: [
               CustomInputField(
                 controller: controller.nameController,
-                title: "Enter name",
-                placeholder: "-Enter-",
+                title: "Enter name".tr,
+                placeholder: "-Enter-".tr,
                 leading: Icons.keyboard,
                 textInputType: TextInputType.text,
               ),
               SizedBox(height: 40.h),
               Text(
-                "Select Specialisation",
+                "Select Specialisation".tr,
                 style: TextStyle(
                   color: Colors.black,
                   fontWeight: FontWeight.w400,
@@ -64,7 +64,7 @@ class HospitalAddScreen extends StatelessWidget {
                 controller: controller.cityController,
                 width: double.maxFinite,
                 leading: Icons.location_on,
-                title: "Select city",
+                title: "Select city".tr,
                 options: [
                   DropDownValue(label: "Anantapur", value: "Anantapur"),
                 ],
@@ -72,14 +72,14 @@ class HospitalAddScreen extends StatelessWidget {
               SizedBox(height: 40.h),
               CustomInputField(
                 controller: controller.addressController,
-                title: "Enter address",
-                placeholder: "-Enter-",
+                title: "Enter address".tr,
+                placeholder: "-Enter-".tr,
                 maxLines: 3,
                 textInputType: TextInputType.text,
               ),
               SizedBox(height: 60.h),
               Text(
-                "Enter Location",
+                "Enter Location".tr,
                 style: TextStyle(
                   color: Colors.black,
                   fontWeight: FontWeight.w400,
@@ -106,22 +106,22 @@ class HospitalAddScreen extends StatelessWidget {
                         children: [
                           Icon(Icons.gps_fixed, color: context.theme.colorScheme.onSurface),
                           SizedBox(width: 40.w),
-                          Text("Fill current location"),
+                          Text("fill_current_location".tr),
                         ],
                       ),
                     ),
                     SizedBox(height: 10.h),
                     CustomInputField(
                       controller: controller.latitudeController,
-                      title: "Latitude",
-                      placeholder: "-Enter-",
+                      title: "Latitude".tr,
+                      placeholder: "-Enter-".tr,
                       leading: Icons.location_on,
                       textInputType: TextInputType.number,
                     ),
                     CustomInputField(
                       controller: controller.longitudeController,
-                      title: "Longitude",
-                      placeholder: "-Enter-",
+                      title: "Longitude".tr,
+                      placeholder: "-Enter-".tr,
                       leading: Icons.location_on,
                       textInputType: TextInputType.number,
                     ),
@@ -130,12 +130,12 @@ class HospitalAddScreen extends StatelessWidget {
               ),
               CustomTimePicker(
                 onUpdate: (time) => controller.openingTime = time,
-                title: "Opening time:",
+                title: "Opening time:".tr,
               ),
               SizedBox(height: 10.h),
               CustomTimePicker(
                 onUpdate: (time) => controller.closingTime = time,
-                title: "Closing time:",
+                title: "Closing time:".tr,
               ),
               SizedBox(height: 10.h),
               Row(
@@ -143,7 +143,7 @@ class HospitalAddScreen extends StatelessWidget {
                   Obx(() => Checkbox(value: controller.alwaysOpen.value, onChanged: (value) => controller.alwaysOpen.value = value ?? false)),
                   SizedBox(width: 50.w),
                   Text(
-                    "Emergency always open",
+                    "Emergency always open".tr,
                     style: TextStyle(
                       color: Colors.black,
                       fontWeight: FontWeight.w400,
@@ -161,7 +161,7 @@ class HospitalAddScreen extends StatelessWidget {
                     Spacer(),
                     Icon(Icons.add),
                     SizedBox(width: 40.w),
-                    Text("Submit"),
+                    Text("submit".tr),
                     SizedBox(width: 40.w),
                     Icon(Icons.add),
                     Spacer(),

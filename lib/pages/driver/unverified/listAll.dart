@@ -17,7 +17,7 @@ class ListAllUnvrfDriversScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          "Unverified Drivers",
+          "Unverified Drivers".tr,
           style: context.textTheme.headlineMedium!.copyWith(color: Colors.white),
         ),
       ),
@@ -95,7 +95,7 @@ class UnvrfDriverTile extends StatelessWidget {
                   initialData: "----",
                   future: fetchCityName(),
                   builder: (ctx, data) => Text(
-                    data.data ?? "----",
+                    data.data?.tr ?? "----",
                     style: context.textTheme.titleMedium,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -109,7 +109,7 @@ class UnvrfDriverTile extends StatelessWidget {
                 Icon(Icons.timelapse, size: 50.sp),
                 SizedBox(height: 10.h),
                 Text(
-                  "Under\nVerification",
+                  "Under\nVerification".tr,
                   style: context.textTheme.titleMedium?.copyWith(fontSize: 25.sp),
                   textAlign: TextAlign.center,
                 ),

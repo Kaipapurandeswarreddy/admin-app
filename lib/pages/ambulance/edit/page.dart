@@ -51,8 +51,8 @@ class AmbulanceEditScreen extends StatelessWidget {
             SizedBox(height: 50.h),
             CustomInputField(
               controller: controller.nameController,
-              title: "Enter name",
-              placeholder: "-Enter-",
+              title: "Enter name".tr,
+              placeholder: "-Enter-".tr,
               leading: Icons.keyboard,
               textInputType: TextInputType.text,
             ),
@@ -63,7 +63,7 @@ class AmbulanceEditScreen extends StatelessWidget {
                   () => controller.imageData.value != null
                       ? Image.memory(controller.imageData.value!, height: 100.h, width: 100.h)
                       : Text(
-                          "Pick Image",
+                          "Pick Image".tr,
                           style: TextStyle(
                             color: Colors.black,
                             fontWeight: FontWeight.w400,
@@ -97,22 +97,22 @@ class AmbulanceEditScreen extends StatelessWidget {
               ],
             ),
             SizedBox(height: 150.h),
-            CostingTile(controller: controller.baseFareController, title: "Base Fare", suffix: "rs       "),
+            CostingTile(controller: controller.baseFareController, title: "Base Fare".tr, suffix: "rs       "),
             SizedBox(height: 40.h),
-            CostingTile(controller: controller.firstFareController, title: "Below 3 km", suffix: "rs/km"),
+            CostingTile(controller: controller.firstFareController, title: "Below 3 km".tr, suffix: "rs/km"),
             SizedBox(height: 40.h),
-            CostingTile(controller: controller.secondFareController, title: "From 3 - 10 km", suffix: "rs/km"),
+            CostingTile(controller: controller.secondFareController, title: "From 3 - 10 km".tr, suffix: "rs/km"),
             SizedBox(height: 40.h),
-            CostingTile(controller: controller.thirdFareController, title: "From 10 - 30 km", suffix: "rs/km"),
+            CostingTile(controller: controller.thirdFareController, title: "From 10 - 30 km".tr, suffix: "rs/km"),
             SizedBox(height: 40.h),
-            CostingTile(controller: controller.fourthFareController, title: "Above 30 km", suffix: "rs/km"),
+            CostingTile(controller: controller.fourthFareController, title: "Above 30 km".tr, suffix: "rs/km"),
             SizedBox(height: 50.h),
             Row(
               children: [
                 Obx(() => Checkbox(value: controller.helperIncluded.value, onChanged: (value) => controller.helperIncluded.value = value ?? false)),
                 SizedBox(width: 50.w),
                 Text(
-                  "Helper included",
+                  "Helper included".tr,
                   style: TextStyle(
                     color: Colors.black,
                     fontWeight: FontWeight.w400,
@@ -126,7 +126,7 @@ class AmbulanceEditScreen extends StatelessWidget {
                 Obx(() => Checkbox(value: controller.otpRequired.value, onChanged: (value) => controller.otpRequired.value = value ?? false)),
                 SizedBox(width: 50.w),
                 Text(
-                  "OTP Required",
+                  "OTP Required".tr,
                   style: TextStyle(
                     color: Colors.black,
                     fontWeight: FontWeight.w400,
@@ -136,7 +136,7 @@ class AmbulanceEditScreen extends StatelessWidget {
               ],
             ),
             SizedBox(height: 40.h),
-            CostingTile(controller: controller.driverShareController, title: "Driver Share (1-100)", suffix: "%"),
+            CostingTile(controller: controller.driverShareController, title: "Driver Share (1-100)".tr, suffix: "%"),
             SizedBox(height: 40.h),
             CostingTile(controller: controller.listingThresholdController, title: "Distance threshold for\nlisting available rides", suffix: "km"),
             SizedBox(height: 80.h),
@@ -148,7 +148,7 @@ class AmbulanceEditScreen extends StatelessWidget {
                   Spacer(),
                   Icon(Icons.add),
                   SizedBox(width: 40.w),
-                  Text("Submit"),
+                  Text("submit".tr),
                   SizedBox(width: 40.w),
                   Icon(Icons.add),
                   Spacer(),

@@ -49,7 +49,7 @@ class VerifiedDriverEditScreen extends StatelessWidget {
               CustomInputField(
                 controller: controller.nameController,
                 title: "Driver name",
-                placeholder: "-Enter-",
+                placeholder: "-Enter-".tr,
                 leading: Icons.person,
                 textInputType: TextInputType.text,
               ),
@@ -58,7 +58,7 @@ class VerifiedDriverEditScreen extends StatelessWidget {
                 controller: controller.mobileController,
                 readOnly: true,
                 title: "Driver mobile number",
-                placeholder: "-Enter-",
+                placeholder: "-Enter-".tr,
                 leading: Icons.call,
                 textInputType: TextInputType.phone,
               ),
@@ -81,7 +81,7 @@ class VerifiedDriverEditScreen extends StatelessWidget {
               CustomInputField(
                 controller: controller.vehicleController,
                 title: "Enter Vehicle registration",
-                placeholder: "-Enter-",
+                placeholder: "-Enter-".tr,
                 leading: Icons.keyboard,
                 textInputType: TextInputType.text,
               ),
@@ -96,7 +96,7 @@ class VerifiedDriverEditScreen extends StatelessWidget {
               CustomInputField(
                 controller: controller.rcController,
                 title: "Enter RC number",
-                placeholder: "-Enter-",
+                placeholder: "-Enter-".tr,
                 leading: Icons.keyboard,
                 textInputType: TextInputType.text,
               ),
@@ -110,7 +110,7 @@ class VerifiedDriverEditScreen extends StatelessWidget {
               CustomInputField(
                 controller: controller.dlController,
                 title: "Enter DL number",
-                placeholder: "-Enter-",
+                placeholder: "-Enter-".tr,
                 leading: Icons.keyboard,
                 textInputType: TextInputType.text,
               ),
@@ -129,7 +129,7 @@ class VerifiedDriverEditScreen extends StatelessWidget {
                     Spacer(),
                     Icon(Icons.add),
                     SizedBox(width: 40.w),
-                    Text("Submit"),
+                    Text("submit".tr),
                     SizedBox(width: 40.w),
                     Icon(Icons.add),
                     Spacer(),

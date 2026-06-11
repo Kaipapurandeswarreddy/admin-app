@@ -12,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'firebase_options.dart';
 import 'theme.dart';
+import 'utils/translations.dart';
 
 Future<void> injectLogin() async {
   final prefs = await SharedPreferences.getInstance();
@@ -32,7 +33,6 @@ void main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
-  if (kDebugMode) await injectLogin();
   final loggedIn = await checkLogIn();
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]).then((value) => runApp(MyApp(loggedIn: loggedIn)));
 }
@@ -59,6 +59,9 @@ class MyApp extends StatelessWidget {
           );
         },
         child: GetMaterialApp(
+          translations: AppTranslations(),
+          locale: const Locale('en', 'US'),
+          fallbackLocale: const Locale('en', 'US'),
           navigatorKey: Get.key,
           title: 'Flutter Demo',
           theme: themeData,

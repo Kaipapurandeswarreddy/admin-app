@@ -45,7 +45,7 @@ class CustomDrawer extends StatelessWidget {
             title: Padding(
               padding: EdgeInsets.symmetric(horizontal: 20.w),
               child: Text(
-                "Hospitals",
+                "Hospitals".tr,
                 overflow: TextOverflow.ellipsis,
                 style: context.textTheme.titleMedium!.copyWith(
                   color: context.theme.colorScheme.primary,
@@ -61,7 +61,7 @@ class CustomDrawer extends StatelessWidget {
             title: Padding(
               padding: EdgeInsets.symmetric(horizontal: 20.w),
               child: Text(
-                "Ambulances",
+                "Ambulances".tr,
                 overflow: TextOverflow.ellipsis,
                 style: context.textTheme.titleMedium!.copyWith(
                   color: context.theme.colorScheme.primary,
@@ -79,7 +79,7 @@ class CustomDrawer extends StatelessWidget {
                 title: Padding(
                   padding: EdgeInsets.symmetric(horizontal: 20.w),
                   child: Text(
-                    "Drivers",
+                    "Drivers".tr,
                     overflow: TextOverflow.ellipsis,
                     style: context.textTheme.titleMedium!.copyWith(
                       color: context.theme.colorScheme.primary,
@@ -94,7 +94,7 @@ class CustomDrawer extends StatelessWidget {
                     titleTextStyle: context.textTheme.titleMedium,
                     title: Padding(
                       padding: EdgeInsets.symmetric(horizontal: 50.w),
-                      child: Text("Verified"),
+                      child: Text("verified".tr),
                     ),
                     onTap: () => Get.to(() => VerifiedDriverListScreen()),
                   ),
@@ -106,7 +106,7 @@ class CustomDrawer extends StatelessWidget {
                     trailing: controller.unvrfDriverUpdates.value ? Icon(Icons.notification_important) : null,
                     title: Padding(
                       padding: EdgeInsets.symmetric(horizontal: 50.w),
-                      child: Text("Pending"),
+                      child: Text("pending".tr),
                     ),
                     onTap: () => Get.to(() => UnvrfDriverListScreen()),
                   ),
@@ -117,7 +117,7 @@ class CustomDrawer extends StatelessWidget {
                     titleTextStyle: context.textTheme.titleMedium,
                     title: Padding(
                       padding: EdgeInsets.symmetric(horizontal: 50.w),
-                      child: Text("Unverified"),
+                      child: Text("unverified".tr),
                     ),
                     onTap: () => Get.to(() => ListAllUnvrfDriversScreen()),
                   ),
@@ -131,7 +131,7 @@ class CustomDrawer extends StatelessWidget {
             title: Padding(
               padding: EdgeInsets.symmetric(horizontal: 20.w),
               child: Text(
-                "Rides",
+                "Rides".tr,
                 overflow: TextOverflow.ellipsis,
                 style: context.textTheme.titleMedium!.copyWith(
                   color: context.theme.colorScheme.primary,
@@ -146,14 +146,14 @@ class CustomDrawer extends StatelessWidget {
                 titleTextStyle: context.textTheme.titleMedium,
                 title: Padding(
                   padding: EdgeInsets.symmetric(horizontal: 50.w),
-                  child: Text("Completed"),
+                  child: Text("completed".tr),
                 ),
                 onTap: () async {
                   try {
                     Get.context!.loaderOverlay.show();
                     final response = await httpPostRequest(route: "/api/admin/rides/completed/list", body: {});
                     final rides = List.from(response).map((j) => Ride.fromJSON(j)).toList();
-                    Get.to(() => RidesListScreen(title: "Completed Rides", rides: rides));
+                    Get.to(() => RidesListScreen(title: "Completed Rides".tr, rides: rides));
                   } on HTTPException catch (e) {
                     Fluttertoast.showToast(msg: e.detail);
                   } catch (e) {
@@ -171,14 +171,14 @@ class CustomDrawer extends StatelessWidget {
                 titleTextStyle: context.textTheme.titleMedium,
                 title: Padding(
                   padding: EdgeInsets.symmetric(horizontal: 50.w),
-                  child: Text("Ongoing"),
+                  child: Text("ongoing".tr),
                 ),
                 onTap: () async {
                   try {
                     Get.context!.loaderOverlay.show();
                     final response = await httpPostRequest(route: "/api/admin/rides/ongoing/list", body: {});
                     final rides = List.from(response).map((j) => Ride.fromJSON(j)).toList();
-                    Get.to(() => RidesListScreen(title: "Ongoing Rides", rides: rides));
+                    Get.to(() => RidesListScreen(title: "Ongoing Rides".tr, rides: rides));
                   } on HTTPException catch (e) {
                     Fluttertoast.showToast(msg: e.detail);
                   } catch (e) {
@@ -198,7 +198,7 @@ class CustomDrawer extends StatelessWidget {
             title: Padding(
               padding: EdgeInsets.symmetric(horizontal: 20.w),
               child: Text(
-                "Users",
+                "Users".tr,
                 overflow: TextOverflow.ellipsis,
                 style: context.textTheme.titleMedium!.copyWith(
                   color: context.theme.colorScheme.primary,
@@ -208,6 +208,40 @@ class CustomDrawer extends StatelessWidget {
             onTap: () => Get.to(() => UserListScreen()),
           ),
           ListTile(
+            tileColor: context.theme.colorScheme.surface,
+            iconColor: context.theme.colorScheme.primary,
+            leading: Icon(Icons.language),
+            title: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20.w),
+              child: Text(
+                "language".tr,
+                overflow: TextOverflow.ellipsis,
+                style: context.textTheme.titleMedium!.copyWith(
+                  color: context.theme.colorScheme.primary,
+                ),
+              ),
+            ),
+            onTap: () {
+              Get.bottomSheet(
+                Container(
+                  color: Colors.white,
+                  padding: EdgeInsets.all(20),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text('select_language'.tr.tr, style: context.textTheme.titleLarge),
+                      SizedBox(height: 20),
+                      ListTile(title: Text('english'.tr.tr), onTap: () { Get.updateLocale(const Locale('en', 'US')); Get.back(); }),
+                      ListTile(title: Text('hindi'.tr.tr), onTap: () { Get.updateLocale(const Locale('hi', 'IN')); Get.back(); }),
+                      ListTile(title: Text('telugu'.tr.tr), onTap: () { Get.updateLocale(const Locale('te', 'IN')); Get.back(); }),
+                      ListTile(title: Text('kannada'.tr.tr), onTap: () { Get.updateLocale(const Locale('kn', 'IN')); Get.back(); }),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+          ListTile(
             tileColor: context.theme.colorScheme.primary,
             iconColor: context.theme.colorScheme.surface,
             titleTextStyle: context.textTheme.titleMedium,
@@ -215,7 +249,7 @@ class CustomDrawer extends StatelessWidget {
             title: Padding(
               padding: EdgeInsets.symmetric(horizontal: 20.w),
               child: Text(
-                "Logout",
+                "Logout".tr,
                 overflow: TextOverflow.ellipsis,
                 style: context.textTheme.titleMedium!.copyWith(
                   color: context.theme.colorScheme.surface,

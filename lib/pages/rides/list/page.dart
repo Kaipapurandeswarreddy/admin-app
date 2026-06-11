@@ -56,7 +56,7 @@ class RideDataTile extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  data.pickupAddress,
+                  data.pickupAddress.tr,
                   textAlign: TextAlign.start,
                   style: context.textTheme.titleMedium?.copyWith(fontSize: 35.sp),
                 ),
@@ -66,7 +66,7 @@ class RideDataTile extends StatelessWidget {
               SizedBox(width: 20.w),
               Expanded(
                 child: Text(
-                  data.dropAddress,
+                  data.dropAddress.tr,
                   textAlign: TextAlign.end,
                   style: context.textTheme.titleMedium?.copyWith(fontSize: 35.sp),
                 ),
@@ -97,11 +97,11 @@ class RideDataTile extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               Text(
-                "Trip: ${data.distance} km",
+                "Trip: ".tr + "${data.distance} " + "km".tr,
                 style: context.textTheme.titleMedium,
               ),
               Text(
-                "Cost: \u{20B9} ${data.cost}",
+                "Cost: ".tr + "\u{20B9} ${data.cost}",
                 style: context.textTheme.titleMedium,
               ),
             ],
@@ -109,14 +109,19 @@ class RideDataTile extends StatelessWidget {
           Divider(),
           Row(
             children: [
-              Text(
-                "User: ${data.userId}",
-                style: context.textTheme.titleMedium,
+              Expanded(
+                child: Text(
+                  "User: ".tr + "${data.userId}",
+                  style: context.textTheme.titleMedium,
+                ),
               ),
               Spacer(),
-              Text(
-                "Driver: ${data.driverId}",
-                style: context.textTheme.titleMedium,
+              Expanded(
+                child: Text(
+                  "Driver: ".tr + "${data.driverId}",
+                  style: context.textTheme.titleMedium,
+                  textAlign: TextAlign.end,
+                ),
               ),
             ],
           ),

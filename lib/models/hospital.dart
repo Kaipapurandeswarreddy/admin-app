@@ -16,10 +16,10 @@ class Hospital {
       required this.alwaysOpen});
 
   final String id;
-  final String name;
+  final LocalizedString name;
   final Location location;
-  final String city;
-  final String address;
+  final LocalizedString city;
+  final LocalizedString address;
   final Timing timing;
   final bool alwaysOpen;
   final List<String> services;
@@ -54,10 +54,10 @@ class Hospital {
 
   static Hospital fromJSON(Map<String, dynamic> json) => Hospital(
         id: json['_id'],
-        name: json['name'],
+        name: LocalizedString.fromJSON(json['name']),
         location: Location.fromJSON(json['location']),
-        city: json['city'],
-        address: json['address'],
+        city: LocalizedString.fromJSON(json['city']),
+        address: LocalizedString.fromJSON(json['address']),
         timing: Timing.fromJSON(json['timing']),
         alwaysOpen: json["always_open"],
         services: List<String>.from(json['services']),
@@ -65,10 +65,10 @@ class Hospital {
 
   Map<String, dynamic> toJSON() => {
         '_id': id,
-        'name': name,
+        'name': name.toJSON(),
         'location': location.toJSON(),
-        'city': city,
-        'address': address,
+        'city': city.toJSON(),
+        'address': address.toJSON(),
         'timing': timing.toJSON(),
         'always_open': alwaysOpen,
         'services': services,

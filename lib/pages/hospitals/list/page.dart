@@ -17,7 +17,7 @@ class HospitalListScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          "Hospitals",
+          "Hospitals".tr,
           style: context.textTheme.headlineMedium!.copyWith(color: Colors.white),
         ),
         bottom: PreferredSize(
@@ -30,7 +30,7 @@ class HospitalListScreen extends StatelessWidget {
                 Expanded(
                   child: TextField(
                     decoration: InputDecoration(
-                      hintText: 'Search...',
+                      hintText: 'Search...'.tr,
                       prefixIcon: Icon(
                         Icons.search,
                         color: context.theme.colorScheme.primary,
@@ -47,7 +47,7 @@ class HospitalListScreen extends StatelessWidget {
                     // Sort action
                   },
                   icon: const Icon(Icons.sort),
-                  label: const Text('Sort'),
+                  label: Text('sort'.tr),
                 ),
                 SizedBox(width: 20.w),
                 TextButton.icon(
@@ -56,7 +56,7 @@ class HospitalListScreen extends StatelessWidget {
                     await controller.loadHospitals();
                   },
                   icon: const Icon(Icons.add),
-                  label: const Text('Add'),
+                  label: Text('add'.tr),
                 ),
               ],
             ),

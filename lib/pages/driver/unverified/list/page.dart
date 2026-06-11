@@ -16,7 +16,7 @@ class UnvrfDriverListScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          "Pending Drivers",
+          "Pending Drivers".tr,
           style: context.textTheme.headlineMedium!.copyWith(color: Colors.white),
         ),
       ),
@@ -71,7 +71,7 @@ class UnvrfDriverTile extends StatelessWidget {
                     initialData: "----",
                     future: fetchCityName(),
                     builder: (ctx, data) => Text(
-                      data.data ?? "----",
+                      data.data?.tr ?? "----",
                       style: context.textTheme.titleMedium,
                       overflow: TextOverflow.ellipsis,
                     ),

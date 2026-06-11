@@ -119,7 +119,7 @@ Future<String> getReason() async {
       ),
       content: SizedBox(
         height: 180,
-        child: CustomInputField(controller: controller, title: "Enter the reason", placeholder: "-Enter-", textInputType: TextInputType.text, maxLines: 4),
+        child: CustomInputField(controller: controller, title: "Enter the reason", placeholder: "-Enter-".tr, textInputType: TextInputType.text, maxLines: 4),
       ),
       actions: [
         TextButton(
@@ -136,7 +136,7 @@ Future<String> getReason() async {
             ),
           ),
           onPressed: () => Navigator.pop(ctx),
-          child: const Text('Submit'),
+          child: Text('submit'.tr),
         ),
       ],
     ),

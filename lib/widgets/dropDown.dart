@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -61,7 +62,7 @@ class CustomDropDown extends StatelessWidget {
               ),
             ),
           ),
-          hintText: "-Select-",
+          hintText: "-Select-".tr,
           textStyle: TextStyle(
             fontSize: 40.sp,
             color: Colors.black,
