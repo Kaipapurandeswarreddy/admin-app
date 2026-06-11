@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 class Location {
   const Location({required this.latitude, required this.longitude});
 
@@ -38,4 +39,26 @@ class Timing {
   String toString() {
     return 'Timing{start: $start, end: $end}';
   }
+}
+
+
+class LocalizedString {
+  final Map<String, dynamic> values;
+  LocalizedString(this.values);
+  
+  static LocalizedString fromJSON(dynamic json) {
+    if (json is String) return LocalizedString({"en_US": json});
+    if (json is Map) return LocalizedString(Map<String, dynamic>.from(json));
+    return LocalizedString({"en_US": "----"});
+  }
+  
+  String get tr {
+    String currentLang = Get.locale?.toString() ?? 'en_US';
+    return values[currentLang] ?? values['en_US'] ?? "----";
+  }
+  
+  dynamic toJSON() => values;
+  
+  @override
+  String toString() => tr;
 }

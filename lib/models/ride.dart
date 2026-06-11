@@ -5,9 +5,9 @@ class Ride {
   final String userId;
   String? ambTypeId;
   Location pickup;
-  String pickupAddress;
+  LocalizedString pickupAddress;
   Location drop;
-  String dropAddress;
+  LocalizedString dropAddress;
   double distance;
   double? cost;
   String? driverId;
@@ -41,9 +41,9 @@ class Ride {
       userId: json['user_id'],
       ambTypeId: json['amb_type_id'],
       pickup: Location.fromJSON(json['pickup']),
-      pickupAddress: json['pickup_address'],
+      pickupAddress: LocalizedString.fromJSON(json['pickup_address']),
       drop: Location.fromJSON(json['drop']),
-      dropAddress: json['drop_address'],
+      dropAddress: LocalizedString.fromJSON(json['drop_address']),
       distance: json['distance'],
       cost: json['cost'],
       driverId: json['driver_id'],

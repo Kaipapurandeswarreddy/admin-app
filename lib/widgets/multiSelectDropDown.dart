@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 class MultiSelectDropdown extends StatefulWidget {
@@ -91,7 +92,7 @@ class _MultiSelectDropdownState extends State<MultiSelectDropdown> {
                 Expanded(
                   child: selectedValues.isEmpty
                       ? Text(
-                          "-- Select --",
+                          "-- Select --".tr,
                           style: TextStyle(color: Colors.grey, fontSize: 16),
                         )
                       : Text(

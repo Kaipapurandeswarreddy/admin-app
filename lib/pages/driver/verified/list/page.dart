@@ -20,7 +20,7 @@ class VerifiedDriverListScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          "Drivers",
+          "Drivers".tr,
           style: context.textTheme.headlineMedium!.copyWith(color: Colors.white),
         ),
         bottom: PreferredSize(
@@ -33,7 +33,7 @@ class VerifiedDriverListScreen extends StatelessWidget {
                 TextButton.icon(
                   onPressed: controller.handleAdd,
                   icon: const Icon(Icons.add),
-                  label: const Text('Add'),
+                  label: Text('add'.tr),
                 ),
               ],
             ),
@@ -124,7 +124,7 @@ class VerifiedDriverTile extends StatelessWidget {
             backgroundColor: Colors.blue,
             foregroundColor: Colors.white,
             icon: Icons.directions_car,
-            label: "Rides",
+            label: "Rides".tr,
           ),
           SlidableAction(
             onPressed: (ctx) => handleUpdate(),
@@ -174,7 +174,7 @@ class VerifiedDriverTile extends StatelessWidget {
                 ),
                 SizedBox(height: 10.h),
                 Text(
-                  vehicleType,
+                  vehicleType.tr,
                   style: context.textTheme.titleMedium,
                 ),
                 SizedBox(height: 20.h),
@@ -182,7 +182,7 @@ class VerifiedDriverTile extends StatelessWidget {
                   initialData: "----",
                   future: fetchCityName(),
                   builder: (ctx, data) => Text(
-                    data.data ?? "----",
+                    data.data?.tr ?? "----",
                     style: context.textTheme.titleMedium,
                     overflow: TextOverflow.ellipsis,
                   ),

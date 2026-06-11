@@ -17,7 +17,7 @@ class UserListScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          "Users",
+          "Users".tr,
           style: context.textTheme.headlineMedium!.copyWith(color: Colors.white),
         ),
       ),
@@ -65,7 +65,7 @@ class UserTile extends StatelessWidget {
             backgroundColor: Colors.blue,
             foregroundColor: Colors.white,
             icon: Icons.directions_car,
-            label: "Rides",
+            label: "Rides".tr,
           ),
         ],
       ),
@@ -94,7 +94,7 @@ class UserTile extends StatelessWidget {
                     initialData: "----",
                     future: fetchCityName(),
                     builder: (ctx, data) => Text(
-                      data.data ?? "----",
+                      data.data?.tr ?? "----",
                       style: context.textTheme.titleMedium,
                       overflow: TextOverflow.ellipsis,
                     ),

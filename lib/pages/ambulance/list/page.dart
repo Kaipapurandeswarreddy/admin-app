@@ -19,7 +19,7 @@ class AmbulanceListScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          "Ambulance Types",
+          "Ambulance Types".tr,
           style: context.textTheme.headlineMedium!.copyWith(color: Colors.white),
         ),
         bottom: PreferredSize(
@@ -35,7 +35,7 @@ class AmbulanceListScreen extends StatelessWidget {
                     await controller.loadAmbulances();
                   },
                   icon: const Icon(Icons.add),
-                  label: const Text('Add'),
+                  label: Text('add'.tr),
                 ),
               ],
             ),
@@ -107,7 +107,7 @@ class AmbulanceTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  ambulance.name,
+                  ambulance.name.tr,
                   style: context.textTheme.titleMedium,
                   overflow: TextOverflow.ellipsis,
                 ),

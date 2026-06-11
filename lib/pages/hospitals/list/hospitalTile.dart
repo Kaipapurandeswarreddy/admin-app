@@ -51,13 +51,13 @@ class HospitalTile extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  hospital.name,
+                  hospital.name.tr,
                   style: context.textTheme.titleMedium,
                   overflow: TextOverflow.ellipsis,
                 ),
                 SizedBox(width: 60.w),
                 Text(
-                  hospital.city,
+                  hospital.city.tr,
                   style: context.textTheme.titleMedium,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -78,13 +78,13 @@ class HospitalTile extends StatelessWidget {
                           color: Color(0xfff2f2f2),
                           borderRadius: BorderRadius.circular(30.r),
                         ),
-                        child: Text(s, style: context.textTheme.labelMedium),
+                        child: Text(s.tr, style: context.textTheme.labelMedium),
                       ))
                   .toList(),
             ),
             SizedBox(height: 10.h),
             Text(
-              hospital.address,
+              hospital.address.tr,
               style: context.textTheme.titleMedium,
             ),
           ],

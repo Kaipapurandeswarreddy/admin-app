@@ -40,7 +40,7 @@ Future<bool> requestConfirmation({String? title, String? content}) async {
               ),
             ),
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Decline'),
+            child: Text('decline'.tr),
           ),
           TextButton(
             style: TextButton.styleFrom(
@@ -56,7 +56,7 @@ Future<bool> requestConfirmation({String? title, String? content}) async {
               ),
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Accept'),
+            child: Text('accept'.tr),
           ),
         ],
       );

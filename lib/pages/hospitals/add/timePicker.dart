@@ -82,7 +82,7 @@ class _CustomTimePickerState extends State<CustomTimePicker> {
               padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 50.w),
             ),
             child: Text(
-              "Select",
+              "Select".tr,
               style: TextStyle(fontSize: 40.sp),
             ),
           ),

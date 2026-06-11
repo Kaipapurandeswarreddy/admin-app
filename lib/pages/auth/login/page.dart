@@ -79,26 +79,37 @@ class LoginScreen extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            TextButton(
-                              onPressed: () async {
-                                await launchUrl(Uri.parse("https://ambigo.in/privacy-policy"));
-                              },
-                              child: Text("Privacy Policy", style: context.textTheme.labelMedium),
-                            ),
-                            Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 20.w),
-                              child: Text("|", style: context.textTheme.labelMedium),
-                            ),
-                            TextButton(
-                              onPressed: () async {
-                                await launchUrl(Uri.parse("https://ambigo.in/terms-conditions"));
-                              },
-                              child: Text("Terms & Conditions", style: context.textTheme.labelMedium),
-                            ),
+                            Spacer(),
+                            Text("get_otp".tr),
+                            SizedBox(width: 40.w),
+                            Icon(Icons.mail),
+                            Spacer(),
                           ],
                         ),
-                      ],
-                    ),
+                      ),
+                      Spacer(),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          TextButton(
+                            onPressed: () async {
+                              await launchUrl(Uri.parse("https://ambigo.in/privacy-policy"));
+                            },
+                            child: Text("privacy_policy".tr, style: context.textTheme.labelMedium),
+                          ),
+                          Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 20.w),
+                            child: Text("empty_key".tr, style: context.textTheme.labelMedium),
+                          ),
+                          TextButton(
+                            onPressed: () async {
+                              await launchUrl(Uri.parse("https://ambigo.in/terms-conditions"));
+                            },
+                            child: Text("terms_conditions".tr, style: context.textTheme.labelMedium),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
               ],
