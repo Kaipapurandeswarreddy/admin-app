@@ -5,6 +5,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
+import 'package:flutter/services.dart';
 import 'package:location/location.dart';
 
 class HomeController extends GetxController {
@@ -16,8 +17,21 @@ class HomeController extends GetxController {
         Fluttertoast.showToast(msg: error.toString());
       });
       await updateFcmToken();
+      await checkOverlayPermission();
       AmbulanceType.fetchAndStore();
     });
+  }
+
+  Future<void> checkOverlayPermission() async {
+    const platform = MethodChannel('ambigo_admin/permissions');
+    try {
+      final bool hasPermission = await platform.invokeMethod('canDrawOverlays');
+      if (!hasPermission) {
+        await platform.invokeMethod('requestOverlayPermission');
+      }
+    } on PlatformException catch (e) {
+      safePrint("Failed to check overlay permission: '${e.message}'.");
+    }
   }
 }
 
