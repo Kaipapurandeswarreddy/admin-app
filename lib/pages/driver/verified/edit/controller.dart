@@ -36,7 +36,7 @@ class VerifiedDriverEditController extends GetxController {
     try {
       Get.context!.loaderOverlay.show();
       await httpPostRequest(
-        route: "/api/admin/driver/update",
+        route: "/api/v2/admin/drivers/update",
         body: {
           "_id": id,
           "name": nameController.text,

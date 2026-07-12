@@ -50,10 +50,11 @@ class VerifiedDriverListScreen extends StatelessWidget {
                   () => Column(
                     children: [
                       ...controller.list.value.map((d) {
-                        final vType = snp.data!.firstWhere((t) => t.id == d.vehicleType);
+                        final match = snp.data!.where((t) => t.id == d.vehicleType);
+                        final vTypeName = match.isNotEmpty ? match.first.name : d.vehicleType;
                         return VerifiedDriverTile(
                           driver: d,
-                          vehicleType: vType.name,
+                          vehicleType: vTypeName,
                           handleUpdate: () => controller.handleEdit(d),
                           handleDelete: () => controller.handleDelete(d),
                           showRideHistory: () => controller.showRideHistory(d),

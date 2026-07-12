@@ -20,12 +20,12 @@ class LoginController extends GetxController {
       Get.context!.loaderOverlay.show();
 
       final response = await httpPostRequest(
-        route: "/api/admin/auth/login/mobile",
+        route: "/api/v2/admin/login/mobile",
         body: {
           "mobile": mobileController.text,
         },
       );
-      Get.offAll(() => VerifyLoginScreen(name: response["detail"], mobileNumber: mobileController.text));
+      Get.offAll(() => VerifyLoginScreen(mobileNumber: mobileController.text, name: response["name"] ?? ""));
     } on HTTPException catch (e) {
       Fluttertoast.showToast(msg: e.detail);
     } catch (e) {

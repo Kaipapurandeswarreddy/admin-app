@@ -30,12 +30,16 @@ class AmbulanceType {
     try {
       final prefs = await SharedPreferences.getInstance();
 
-      final counter = await httpPostRequest(route: "/api/data/ambulance/types/updates/check", body: {});
-      if (prefs.getString("amb_types_counter") == counter) return;
+      bool needsFetch = true;
+      try {
+        final counter = await httpPostRequest(route: "/api/v2/shared/updates/ambulance_types/check", body: {});
+        if (prefs.getString("amb_types_counter") == counter) needsFetch = false;
+      } catch (_) {}
 
-      final response = await httpPostRequest(route: "/api/data/ambulance/types/list", body: {});
-      await prefs.setString("amb_types", jsonEncode(response));
-      await prefs.setString("amb_types_counter", counter);
+      if (needsFetch) {
+        final response = await httpPostRequest(route: "/api/v2/shared/ambulance/types/list", body: {});
+        await prefs.setString("amb_types", jsonEncode(response));
+      }
     } catch (e) {
       safePrint("Error fetching ambulance types data: $e");
     }
@@ -58,12 +62,12 @@ class AmbulanceType {
         id: json['_id'],
         name: json['name'],
         photo: json['photo'],
-        baseFare: json['base_fare'],
-        pricingTier: List.from(json['pricing_tier']).map((e) => PricingTier.fromJSON(e)).toList(),
+        baseFare: (json['base_fare'] as num).toDouble(),
+        pricingTier: (json['pricing_tier'] as List).map((e) => PricingTier.fromJSON(e)).toList(),
         helperIncluded: json['helper_included'],
         otpRequired: json['otp_required'],
-        listingThreshold: json['listing_threshold'],
-        driverShare: json['driver_share'],
+        listingThreshold: (json['listing_threshold'] as num).toDouble(),
+        driverShare: (json['driver_share'] as num).toDouble(),
       );
 
   Map<String, dynamic> toJSON() => {
@@ -90,7 +94,7 @@ class PricingTier {
   final double thresholdDistance;
   final double costPerKm;
 
-  static PricingTier fromJSON(Map<String, dynamic> json) => PricingTier(thresholdDistance: json['threshold_distance'], costPerKm: json['cost_per_km']);
+  static PricingTier fromJSON(Map<String, dynamic> json) => PricingTier(thresholdDistance: (json['threshold_distance'] as num).toDouble(), costPerKm: (json['cost_per_km'] as num).toDouble());
 
   Map<String, double> toJSON() => {'threshold_distance': thresholdDistance, 'cost_per_km': costPerKm};
 

@@ -73,7 +73,7 @@ class UnvrfDriverDetailsScreen extends StatelessWidget {
                 ),
               ),
               SizedBox(height: 15.h),
-              if (driver.portraitImage != null) LandscapeZoomableImage(data: base64Decode(driver.portraitImage!), height: 800.h),
+              if (driver.portraitImage != null && driver.portraitImage!.isNotEmpty) LandscapeZoomableImage(data: base64Decode(driver.portraitImage!), height: 800.h),
               SizedBox(height: 80.h),
               Text(
                 "Proof of Identity",
@@ -84,7 +84,7 @@ class UnvrfDriverDetailsScreen extends StatelessWidget {
                 ),
               ),
               SizedBox(height: 15.h),
-              if (driver.poiImage != null) LandscapeZoomableImage(data: base64Decode(driver.poiImage!), height: 800.h),
+              if (driver.poiImage != null && driver.poiImage!.isNotEmpty) LandscapeZoomableImage(data: base64Decode(driver.poiImage!), height: 800.h),
               SizedBox(height: 80.h),
               Text(
                 "DL Image",
@@ -95,7 +95,7 @@ class UnvrfDriverDetailsScreen extends StatelessWidget {
                 ),
               ),
               SizedBox(height: 15.h),
-              if (driver.dlImage != null) LandscapeZoomableImage(data: base64Decode(driver.dlImage!), height: 800.h),
+              if (driver.dlImage != null && driver.dlImage!.isNotEmpty) LandscapeZoomableImage(data: base64Decode(driver.dlImage!), height: 800.h),
               SizedBox(height: 15.h),
               CustomInputField(
                 controller: controller.dlController,
@@ -114,7 +114,7 @@ class UnvrfDriverDetailsScreen extends StatelessWidget {
                 ),
               ),
               SizedBox(height: 15.h),
-              if (driver.rcImage != null) LandscapeZoomableImage(data: base64Decode(driver.rcImage!), height: 800.h),
+              if (driver.rcImage != null && driver.rcImage!.isNotEmpty) LandscapeZoomableImage(data: base64Decode(driver.rcImage!), height: 800.h),
               SizedBox(height: 15.h),
               CustomInputField(
                 controller: controller.rcController,
@@ -149,7 +149,7 @@ class UnvrfDriverDetailsScreen extends StatelessWidget {
                 ),
               ),
               SizedBox(height: 15.h),
-              if (driver.ambFront != null) LandscapeZoomableImage(data: base64Decode(driver.ambFront!), height: 800.h),
+              if (driver.ambFront != null && driver.ambFront!.isNotEmpty) LandscapeZoomableImage(data: base64Decode(driver.ambFront!), height: 800.h),
               SizedBox(height: 80.h),
               Text(
                 "Ambulance Inside",
@@ -160,7 +160,7 @@ class UnvrfDriverDetailsScreen extends StatelessWidget {
                 ),
               ),
               SizedBox(height: 15.h),
-              if (driver.ambInside != null) LandscapeZoomableImage(data: base64Decode(driver.ambInside!), height: 800.h),
+              if (driver.ambInside != null && driver.ambInside!.isNotEmpty) LandscapeZoomableImage(data: base64Decode(driver.ambInside!), height: 800.h),
               SizedBox(height: 100.h),
               ElevatedButton(
                 onPressed: () => controller.handleVerify(driver),

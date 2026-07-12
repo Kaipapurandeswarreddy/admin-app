@@ -30,7 +30,7 @@ class UnvrfDriverDetailsController extends GetxController {
     try {
       Get.context!.loaderOverlay.show();
       await httpPostRequest(
-        route: "/api/admin/driver/unverified/accept",
+        route: "/api/v2/admin/drivers/unverified/accept",
         body: {
           "_id": data.id,
           "name": data.name,
@@ -67,7 +67,7 @@ class UnvrfDriverDetailsController extends GetxController {
     try {
       Get.context!.loaderOverlay.show();
       await httpPostRequest(
-        route: "/api/admin/driver/unverified/reject",
+        route: "/api/v2/admin/drivers/unverified/reject",
         body: {
           "driver_id": id,
           "error_message": reason,

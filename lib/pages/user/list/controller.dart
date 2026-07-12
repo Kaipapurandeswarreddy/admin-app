@@ -18,7 +18,7 @@ class UserListController extends GetxController {
   Future<void> loadData() async {
     try {
       Get.context!.loaderOverlay.show();
-      final response = await httpPostRequest(route: "/api/admin/user/list", body: {});
+      final response = await httpPostRequest(route: "/api/v2/admin/users/list", body: {});
       final temp = List.from(response).map((j) => User.fromJSON(j)).toList();
       list.value = temp;
     } on HTTPException catch (e) {
@@ -34,7 +34,7 @@ class UserListController extends GetxController {
   Future<void> showRideHistory(User user) async {
     try {
       Get.context!.loaderOverlay.show();
-      final response = await httpPostRequest(route: "/api/admin/rides/user/list", body: {"id": user.id});
+      final response = await httpPostRequest(route: "/api/v2/admin/rides/user/list", body: {"id": user.id});
       final rides = List.from(response).map((j) => Ride.fromJSON(j)).toList();
       Get.to(() => RidesListScreen(title: "User: ${user.name}", rides: rides));
     } on HTTPException catch (e) {

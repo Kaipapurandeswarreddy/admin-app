@@ -13,7 +13,7 @@ class UnvrfDriverListController extends GetxController {
   void onInit() {
     super.onInit();
     loadData();
-    httpPostRequest(route: "/api/admin/driver/unverified/updates/counter", body: {}).then((response) async {
+    httpPostRequest(route: "/api/v2/admin/drivers/unverified/counter", body: {}).then((response) async {
       final prefs = await SharedPreferences.getInstance();
       prefs.setString("unvrf_driver_counter", response);
     }).catchError((error) {});
@@ -22,7 +22,7 @@ class UnvrfDriverListController extends GetxController {
   Future<void> loadData() async {
     try {
       Get.context!.loaderOverlay.show();
-      final response = await httpPostRequest(route: "/api/admin/driver/unverified/list", body: {});
+      final response = await httpPostRequest(route: "/api/v2/admin/drivers/unverified/list", body: {});
       final temp = List.from(response).map((j) => UnverifiedDriver.fromJSON(j)).toList();
       list.value = temp;
     } on HTTPException catch (e) {
@@ -39,7 +39,7 @@ class UnvrfDriverListController extends GetxController {
     try {
       Get.context!.loaderOverlay.show();
       final response = await httpPostRequest(
-        route: "/api/admin/driver/unverified/fetch",
+        route: "/api/v2/admin/drivers/unverified/fetch",
         body: {
           "id": id,
         },

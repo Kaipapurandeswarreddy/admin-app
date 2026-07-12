@@ -1,4 +1,5 @@
 import 'package:admin/models/unverified_driver.dart';
+import 'package:admin/pages/driver/unverified/detail/page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -23,7 +24,7 @@ class ListAllUnvrfDriversScreen extends StatelessWidget {
       ),
       body: SingleChildScrollView(
         child: Obx(() => Column(
-              children: controller.list.value.map((d) => UnvrfDriverTile(driver: d)).toList(),
+              children: controller.list.value.map((d) => UnvrfDriverTile(driver: d, handleClick: controller.goToDetailsScreen)).toList(),
             )),
       ),
     );
@@ -42,9 +43,31 @@ class ListAllUnvrfController extends GetxController {
   Future<void> loadData() async {
     try {
       Get.context!.loaderOverlay.show();
-      final response = await httpPostRequest(route: "/api/admin/driver/unverified/list/all", body: {});
+      final response = await httpPostRequest(route: "/api/v2/admin/drivers/unverified/list/all", body: {});
       final temp = List.from(response).map((j) => UnverifiedDriver.fromJSON(j)).toList();
       list.value = temp;
+    } on HTTPException catch (e) {
+      Fluttertoast.showToast(msg: e.detail);
+    } catch (e) {
+      safePrint(e);
+      safePrint("Unexpected error occurred, please try again!");
+    } finally {
+      Get.context!.loaderOverlay.hide();
+    }
+  }
+
+  Future<void> goToDetailsScreen(String id) async {
+    try {
+      Get.context!.loaderOverlay.show();
+      final response = await httpPostRequest(
+        route: "/api/v2/admin/drivers/unverified/fetch",
+        body: {"id": id},
+      );
+      final temp = UnverifiedDriver.fromJSON(response);
+      Get.context!.loaderOverlay.hide();
+
+      await Get.to(() => UnvrfDriverDetailsScreen(driver: temp));
+      await loadData();
     } on HTTPException catch (e) {
       Fluttertoast.showToast(msg: e.detail);
     } catch (e) {
@@ -57,9 +80,10 @@ class ListAllUnvrfController extends GetxController {
 }
 
 class UnvrfDriverTile extends StatelessWidget {
-  const UnvrfDriverTile({super.key, required this.driver});
+  const UnvrfDriverTile({super.key, required this.driver, required this.handleClick});
 
   final UnverifiedDriver driver;
+  final Function(String) handleClick;
 
   Future<String> fetchCityName() async {
     if (driver.location == null) return "----";
@@ -70,7 +94,9 @@ class UnvrfDriverTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return InkWell(
+      onTap: () => handleClick(driver.id),
+      child: Container(
       padding: EdgeInsets.symmetric(vertical: 30.h, horizontal: 60.w),
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide()),
@@ -116,6 +142,7 @@ class UnvrfDriverTile extends StatelessWidget {
               ],
             ),
         ],
+      ),
       ),
     );
   }

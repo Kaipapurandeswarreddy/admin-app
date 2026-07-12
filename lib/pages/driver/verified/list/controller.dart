@@ -24,7 +24,7 @@ class VerifiedDriverListController extends GetxController {
     try {
       Get.context!.loaderOverlay.show();
       final response = await httpPostRequest(
-        route: "/api/admin/driver/list",
+        route: "/api/v2/admin/drivers/list",
         body: {"skip": skip.value},
       );
       list.value = List.from(response["data"]).map((j) => VerifiedDriver.fromJSON(j)).toList();
@@ -48,7 +48,7 @@ class VerifiedDriverListController extends GetxController {
     try {
       Get.context!.loaderOverlay.show();
       final response = await httpPostRequest(
-        route: "/api/admin/driver/details",
+        route: "/api/v2/admin/drivers/details",
         body: {
           "id": data.id,
         },
@@ -71,7 +71,7 @@ class VerifiedDriverListController extends GetxController {
     try {
       Get.context!.loaderOverlay.show();
       await httpPostRequest(
-        route: "/api/admin/driver/delete",
+        route: "/api/v2/admin/drivers/delete",
         body: {
           "id": data.id,
         },
@@ -90,7 +90,7 @@ class VerifiedDriverListController extends GetxController {
   Future<void> showRideHistory(VerifiedDriver driver) async {
     try {
       Get.context!.loaderOverlay.show();
-      final response = await httpPostRequest(route: "/api/admin/rides/driver/list", body: {"id": driver.id});
+      final response = await httpPostRequest(route: "/api/v2/admin/drivers/rides/list", body: {"id": driver.id});
       final rides = List.from(response).map((j) => Ride.fromJSON(j)).toList();
       Get.to(() => RidesListScreen(title: "Driver: ${driver.name}", rides: rides));
     } on HTTPException catch (e) {

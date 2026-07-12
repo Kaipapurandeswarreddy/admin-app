@@ -151,7 +151,7 @@ class CustomDrawer extends StatelessWidget {
                 onTap: () async {
                   try {
                     Get.context!.loaderOverlay.show();
-                    final response = await httpPostRequest(route: "/api/admin/rides/completed/list", body: {});
+                    final response = await httpPostRequest(route: "/api/v2/admin/rides/completed/list", body: {});
                     final rides = List.from(response).map((j) => Ride.fromJSON(j)).toList();
                     Get.to(() => RidesListScreen(title: "Completed Rides".tr, rides: rides));
                   } on HTTPException catch (e) {
@@ -176,7 +176,7 @@ class CustomDrawer extends StatelessWidget {
                 onTap: () async {
                   try {
                     Get.context!.loaderOverlay.show();
-                    final response = await httpPostRequest(route: "/api/admin/rides/ongoing/list", body: {});
+                    final response = await httpPostRequest(route: "/api/v2/admin/rides/ongoing/list", body: {});
                     final rides = List.from(response).map((j) => Ride.fromJSON(j)).toList();
                     Get.to(() => RidesListScreen(title: "Ongoing Rides".tr, rides: rides));
                   } on HTTPException catch (e) {
@@ -258,7 +258,17 @@ class CustomDrawer extends StatelessWidget {
             ),
             onTap: () async {
               final prefs = await SharedPreferences.getInstance();
-              await prefs.remove("token");
+              try {
+                final token = prefs.getString("access_token");
+                if (token != null) {
+                  await httpPostRequest(
+                    route: "/api/v2/auth/logout",
+                    body: {},
+                  );
+                }
+              } catch (_) {}
+              await prefs.remove("access_token");
+              await prefs.remove("refresh_token");
               Get.offAll(() => LoginScreen());
             },
           ),
@@ -274,7 +284,7 @@ class CustomDrawerController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    httpPostRequest(route: "/api/admin/driver/unverified/updates/counter", body: {}).then((response) async {
+    httpPostRequest(route: "/api/v2/admin/drivers/unverified/counter", body: {}).then((response) async {
       final prefs = await SharedPreferences.getInstance();
       if (prefs.getString("unvrf_driver_counter") != response) unvrfDriverUpdates.value = true;
     }).catchError((error) {});

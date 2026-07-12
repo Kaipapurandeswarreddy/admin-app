@@ -7,13 +7,13 @@ import 'package:pinput/pinput.dart';
 import 'controller.dart';
 
 class VerifyLoginScreen extends StatelessWidget {
-  VerifyLoginScreen({super.key, required this.name, required this.mobileNumber}) {
+  VerifyLoginScreen({super.key, required this.mobileNumber, this.name = ''}) {
     controller.mobileNumber = mobileNumber;
   }
 
   final controller = Get.put(VerifyLoginController());
-  final String name;
   final String mobileNumber;
+  final String name;
 
   @override
   Widget build(BuildContext context) {
@@ -30,17 +30,22 @@ class VerifyLoginScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SizedBox(height: 100.h),
-                Text(
-                  "Welcome back,",
-                  style: context.textTheme.titleLarge,
-                ),
-                SizedBox(height: 30.h),
-                Text(
-                  name,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.textTheme.titleMedium,
-                ),
-                SizedBox(height: 150.h),
+                if (name != "")
+                  Column(
+                    children: [
+                      Text(
+                        "Welcome back,",
+                        style: context.textTheme.titleLarge,
+                      ),
+                      SizedBox(height: 10.h),
+                      Text(
+                        name,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.textTheme.titleMedium,
+                      ),
+                    ],
+                  ),
+                SizedBox(height: 100.h),
                 Pinput(
                   controller: controller.otpController,
                   length: 6,

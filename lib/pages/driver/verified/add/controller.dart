@@ -36,7 +36,7 @@ class VerifiedDriverAddController extends GetxController {
     try {
       Get.context!.loaderOverlay.show();
       await httpPostRequest(
-        route: "/api/admin/driver/add",
+        route: "/api/v2/admin/drivers/add",
         body: {
           "name": nameController.text,
           "mobile": mobileController.text,

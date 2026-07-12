@@ -16,14 +16,14 @@ import 'utils/translations.dart';
 
 Future<void> injectLogin() async {
   final prefs = await SharedPreferences.getInstance();
-  await prefs.setString("token",
+  await prefs.setString("access_token",
       "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiNjdmNTFhMzkwNjk4MTk2ZDVmNDY5OWI2IiwiZXhwaXJlcyI6MTc3OTAxMzYyMC40MTM2NzAzfQ.I-zP_qW49BDyPIWEeDwiDr7clh93yVcoXU5BmqCoyWA");
 }
 
 Future<bool> checkLogIn() async {
   bool loggedIn = false;
   final prefs = await SharedPreferences.getInstance();
-  final token = prefs.getString("token");
+  final token = prefs.getString("access_token");
   if (token != null) loggedIn = true;
   return loggedIn;
 }

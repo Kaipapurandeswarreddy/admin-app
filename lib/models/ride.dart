@@ -36,6 +36,19 @@ class Ride {
   });
 
   static Ride fromJSON(Map<String, dynamic> json) {
+    final timeJson = json['time'];
+    final routeJson = json['route'];
+    final fareJson = json['fare'];
+
+    DateTime createdAt;
+    if (timeJson is Map<String, dynamic> && timeJson['created_at'] != null) {
+      final raw = timeJson['created_at'] as String;
+      createdAt = raw.endsWith('Z') ? DateTime.parse(raw) : DateTime.parse(raw + 'Z');
+    } else {
+      final raw = json['created_at'] as String;
+      createdAt = raw.endsWith('Z') ? DateTime.parse(raw) : DateTime.parse(raw + 'Z');
+    }
+
     return Ride(
       id: json['_id'],
       userId: json['user_id'],
@@ -44,14 +57,14 @@ class Ride {
       pickupAddress: LocalizedString.fromJSON(json['pickup_address']),
       drop: Location.fromJSON(json['drop']),
       dropAddress: LocalizedString.fromJSON(json['drop_address']),
-      distance: json['distance'],
-      cost: json['cost'],
+      distance: routeJson is Map<String, dynamic> ? (routeJson['distance_km'] ?? 0).toDouble() : (json['distance'] ?? 0).toDouble(),
+      cost: fareJson is Map<String, dynamic> ? (fareJson['total'] as num?)?.toDouble() : (json['cost'] as num?)?.toDouble(),
       driverId: json['driver_id'],
       hospitalId: json['hospital_id'],
       paymentId: json['payment_id'],
       paymentMode: json['payment_mode'],
-      time: json['time'] != null ? Timing.fromJSON(json['time']) : null,
-      createdAt: DateTime.parse(json['created_at'] + "Z"),
+      time: timeJson is Map<String, dynamic> ? Timing.fromJSON(timeJson) : null,
+      createdAt: createdAt,
     );
   }
 

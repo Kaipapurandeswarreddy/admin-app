@@ -28,7 +28,39 @@ class Timing {
   final String start;
   final String end;
 
-  static Timing fromJSON(Map<String, dynamic> json) => Timing(start: json["start"], end: json["end"]);
+  static Timing fromJSON(Map<String, dynamic> json) {
+    String start, end;
+    if (json["start"] != null) {
+      start = json["start"];
+    } else if (json["assigned_at"] != null) {
+      start = _extractTime(json["assigned_at"]);
+    } else if (json["created_at"] != null) {
+      start = _extractTime(json["created_at"]);
+    } else {
+      start = "--:--";
+    }
+    if (json["end"] != null) {
+      end = json["end"];
+    } else if (json["completed_at"] != null) {
+      end = _extractTime(json["completed_at"]);
+    } else if (json["cancelled_at"] != null) {
+      end = _extractTime(json["cancelled_at"]);
+    } else if (json["created_at"] != null) {
+      end = _extractTime(json["created_at"]);
+    } else {
+      end = "--:--";
+    }
+    return Timing(start: start, end: end);
+  }
+
+  static String _extractTime(String iso) {
+    try {
+      final dt = DateTime.parse(iso);
+      return "${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}";
+    } catch (_) {
+      return iso;
+    }
+  }
 
   Map<String, String> toJSON() => {
         "start": start,

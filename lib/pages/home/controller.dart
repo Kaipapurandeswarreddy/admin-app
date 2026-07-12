@@ -41,7 +41,7 @@ Future<void> updateFcmToken() async {
     final fcmToken = await FirebaseMessaging.instance.getToken();
     if (fcmToken != null) {
       await httpPostRequest(
-        route: "/api/admin/details/fcm/update",
+        route: "/api/v2/admin/profile/fcm",
         body: {
           "fcm_token": fcmToken,
         },
@@ -60,7 +60,7 @@ Future<void> updateFcmToken() async {
 Future<void> updateLocation(LocationData location) async {
   try {
     await httpPostRequest(
-      route: "/api/admin/details/location/update",
+      route: "/api/v2/admin/profile/location",
       body: models.Location(latitude: location.latitude!, longitude: location.longitude!).toJSON(),
     );
   } on HTTPException catch (e) {

@@ -29,31 +29,31 @@ class AmbulanceAddController extends GetxController {
     try {
       Get.context!.loaderOverlay.show();
       await httpPostRequest(
-        route: "/api/admin/ambulance/types/add",
+        route: "/api/v2/admin/ambulance_types",
         body: {
           "name": nameController.text,
           "photo": base64Encode(imageData.value!),
           "helper_included": helperIncluded.value,
           "otp_required": otpRequired.value,
-          "driver_share": driverShareController.text,
-          "listing_threshold": listingThresholdController.text,
-          "base_fare": baseFareController.text,
+          "driver_share": double.parse(driverShareController.text),
+          "listing_threshold": double.parse(listingThresholdController.text),
+          "base_fare": double.parse(baseFareController.text),
           "pricing_tier": [
             {
               "threshold_distance": 3,
-              "cost_per_km": firstFareController.text,
+              "cost_per_km": double.parse(firstFareController.text),
             },
             {
               "threshold_distance": 10,
-              "cost_per_km": secondFareController.text,
+              "cost_per_km": double.parse(secondFareController.text),
             },
             {
               "threshold_distance": 30,
-              "cost_per_km": thirdFareController.text,
+              "cost_per_km": double.parse(thirdFareController.text),
             },
             {
               "threshold_distance": 1000,
-              "cost_per_km": fourthFareController.text,
+              "cost_per_km": double.parse(fourthFareController.text),
             },
           ],
         },

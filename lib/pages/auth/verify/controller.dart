@@ -47,14 +47,15 @@ class VerifyLoginController extends GetxController {
       Get.context!.loaderOverlay.show();
 
       final response = await httpPostRequest(
-        route: "/api/admin/auth/login/mobile/verify",
+        route: "/api/v2/admin/login/mobile/verify",
         body: {
           "mobile": mobileNumber,
           "otp": otpController.text,
         },
       );
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString("token", response["token"]);
+      await prefs.setString("access_token", response["access_token"]);
+      await prefs.setString("refresh_token", response["refresh_token"]);
       Get.delete<HomeController>();
       Get.offAll(() => HomePage());
     } on HTTPException catch (e) {
