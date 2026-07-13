@@ -53,7 +53,7 @@ class VerifiedDriverListController extends GetxController {
           "id": data.id,
         },
       );
-      data.details = DriverDetails.fromJSON(response);
+      data.details = DriverDetails.fromJSON(response["details"] ?? {});
       Get.context!.loaderOverlay.hide();
       await Get.to(() => VerifiedDriverEditScreen(driver: data));
       await loadDrivers();

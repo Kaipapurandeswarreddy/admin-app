@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:admin/models/verified_driver.dart';
 import 'package:admin/widgets/dropDown.dart';
@@ -9,6 +10,14 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import 'controller.dart';
+
+Uint8List _decodeImage(String base64) {
+  try {
+    return base64Decode(base64);
+  } catch (_) {
+    return Uint8List(0);
+  }
+}
 
 class VerifiedDriverEditScreen extends StatelessWidget {
   VerifiedDriverEditScreen({super.key, required this.driver}) {
@@ -65,7 +74,7 @@ class VerifiedDriverEditScreen extends StatelessWidget {
               SizedBox(height: 60.h),
               ImageUploadCard(
                 title: "Portrait Image",
-                image: base64Decode(driver.photo),
+                image: _decodeImage(driver.photo),
                 onImageUpdate: (img) => controller.photo = base64Encode(img),
               ),
               SizedBox(height: 40.h),
@@ -89,7 +98,7 @@ class VerifiedDriverEditScreen extends StatelessWidget {
               ImageUploadCard(
                 title: "Proof of Identity",
                 hint: "eg: Aadhar, PAN",
-                image: base64Decode(driver.details!.poiImage),
+                image: _decodeImage(driver.details!.poiImage),
                 onImageUpdate: (img) => controller.poiImage = base64Encode(img),
               ),
               SizedBox(height: 40.h),
@@ -103,7 +112,7 @@ class VerifiedDriverEditScreen extends StatelessWidget {
               SizedBox(height: 60.h),
               ImageUploadCard(
                 title: "RC Image",
-                image: base64Decode(driver.details!.rcImage),
+                image: _decodeImage(driver.details!.rcImage),
                 onImageUpdate: (img) => controller.rcImage = base64Encode(img),
               ),
               SizedBox(height: 40.h),
@@ -117,7 +126,7 @@ class VerifiedDriverEditScreen extends StatelessWidget {
               SizedBox(height: 60.h),
               ImageUploadCard(
                 title: "DL Image",
-                image: base64Decode(driver.details!.dlImage),
+                image: _decodeImage(driver.details!.dlImage),
                 onImageUpdate: (img) => controller.dlImage = base64Encode(img),
               ),
               SizedBox(height: 80.h),

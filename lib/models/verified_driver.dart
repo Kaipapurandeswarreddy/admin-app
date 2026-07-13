@@ -60,11 +60,11 @@ class DriverDetails {
   String dlImage;
 
   static DriverDetails fromJSON(Map<String, dynamic> json) => DriverDetails(
-        poiImage: json["poi_image"],
-        rcNumber: json["rc_number"],
-        rcImage: json["rc_image"],
-        dlNumber: json["dl_number"],
-        dlImage: json["dl_image"],
+        poiImage: json["poi_image"] ?? "",
+        rcNumber: json["rc_number"] ?? "",
+        rcImage: json["rc_image"] ?? "",
+        dlNumber: json["dl_number"] ?? "",
+        dlImage: json["dl_image"] ?? "",
       );
 
   Map<String, String> toJSON() => {
