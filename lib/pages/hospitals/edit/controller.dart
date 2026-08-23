@@ -7,8 +7,6 @@ import 'package:location/location.dart';
 
 final nameRegEx = RegExp(r"\b([a-zA-Z. ']+ *)+");
 // final addressRegEx = RegExp(r"/[0-9]+\s*([a-zA-Z]+\s*[a-zA-Z]+\s)*[0-9]*/");
-final latitudeRegex = RegExp(r"^-?([0-8]?[0-9]|90)(\.[0-9]{1,10})$");
-final longitudeRegex = RegExp(r"^-?([0-9]{1,2}|1[0-7][0-9]|180)(\.[0-9]{1,10})$");
 
 class HospitalEditController extends GetxController {
   final nameController = TextEditingController();
@@ -20,6 +18,7 @@ class HospitalEditController extends GetxController {
   List<String> selectedSpecialisations = [];
   String openingTime = "";
   String closingTime = "";
+  String selectedHospitalType = 'private';
   final alwaysOpen = false.obs;
 
   Future<void> handleSubmit(String hospitalID) async {
@@ -38,6 +37,7 @@ class HospitalEditController extends GetxController {
           },
           "city": cityController.text,
           "address": addressController.text,
+          "hospital_type": selectedHospitalType,
           "timing": {
             "start": openingTime,
             "end": closingTime,
@@ -74,11 +74,13 @@ class HospitalEditController extends GetxController {
       Fluttertoast.showToast(msg: "Invalid address");
       return true;
     }
-    if (!latitudeRegex.hasMatch(latitudeController.text)) {
+    final lat = double.tryParse(latitudeController.text);
+    if (lat == null || lat < -90 || lat > 90) {
       Fluttertoast.showToast(msg: "Invalid latitude");
       return true;
     }
-    if (!longitudeRegex.hasMatch(longitudeController.text)) {
+    final lng = double.tryParse(longitudeController.text);
+    if (lng == null || lng < -180 || lng > 180) {
       Fluttertoast.showToast(msg: "Invalid longitude");
       return true;
     }

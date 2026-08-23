@@ -44,8 +44,8 @@ class AmbulanceListScreen extends StatelessWidget {
       ),
       body: SingleChildScrollView(
         child: SlidableAutoCloseBehavior(
-          child: Obx(() => Column(
-                children: controller.ambulanceList.value.map((a) => AmbulanceTile(ambulance: a, handleEdit: controller.handleUpdate)).toList(),
+          child:           Obx(() => Column(
+                children: controller.ambulanceList.value.map((a) => AmbulanceTile(ambulance: a, handleEdit: controller.handleUpdate, handleDelete: controller.handleDelete)).toList(),
               )),
         ),
       ),
@@ -54,28 +54,28 @@ class AmbulanceListScreen extends StatelessWidget {
 }
 
 class AmbulanceTile extends StatelessWidget {
-  const AmbulanceTile({super.key, required this.ambulance, required this.handleEdit});
+  const AmbulanceTile({super.key, required this.ambulance, required this.handleEdit, required this.handleDelete});
 
   final AmbulanceType ambulance;
-  // final Function(AmbulanceType) handleDelete;
+  final Function(AmbulanceType) handleDelete;
   final Function(AmbulanceType) handleEdit;
 
   @override
   Widget build(BuildContext context) {
     return Slidable(
       key: const ValueKey(0),
-      // startActionPane: ActionPane(
-      //   motion: const ScrollMotion(),
-      //   children: [
-      //     SlidableAction(
-      //       onPressed: (ctx) => handleDelete(ambulance),
-      //       backgroundColor: Colors.red,
-      //       foregroundColor: Colors.white,
-      //       icon: Icons.delete,
-      //       label: "Delete",
-      //     ),
-      //   ],
-      // ),
+      startActionPane: ActionPane(
+        motion: const ScrollMotion(),
+        children: [
+          SlidableAction(
+            onPressed: (ctx) => handleDelete(ambulance),
+            backgroundColor: Colors.red,
+            foregroundColor: Colors.white,
+            icon: Icons.delete,
+            label: "Delete",
+          ),
+        ],
+      ),
       endActionPane: ActionPane(
         motion: const ScrollMotion(),
         children: [

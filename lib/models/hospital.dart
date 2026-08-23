@@ -13,7 +13,9 @@ class Hospital {
       required this.address,
       required this.timing,
       required this.services,
-      required this.alwaysOpen});
+      required this.alwaysOpen,
+      this.hospitalType = '',
+      this.category = 'non_emergency'});
 
   final String id;
   final LocalizedString name;
@@ -23,6 +25,10 @@ class Hospital {
   final Timing timing;
   final bool alwaysOpen;
   final List<String> services;
+  final String hospitalType;
+  final String category;
+
+  bool get isEmergency => category == 'emergency';
 
   static Future<void> fetchAndStore() async {
     try {
@@ -61,6 +67,8 @@ class Hospital {
         timing: Timing.fromJSON(json['timing']),
         alwaysOpen: json["always_open"],
         services: List<String>.from(json['services']),
+        hospitalType: json['hospital_type'] ?? '',
+        category: json['category'] ?? 'non_emergency',
       );
 
   Map<String, dynamic> toJSON() => {
@@ -72,6 +80,8 @@ class Hospital {
         'timing': timing.toJSON(),
         'always_open': alwaysOpen,
         'services': services,
+        'hospital_type': hospitalType,
+        'category': category,
       };
 
   @override

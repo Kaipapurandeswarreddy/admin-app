@@ -60,6 +60,46 @@ class HospitalAddScreen extends StatelessWidget {
                 onSelectChange: (list) => controller.selectedSpecialisations = list,
               ),
               SizedBox(height: 40.h),
+              Text(
+                "Hospital Type".tr,
+                style: TextStyle(
+                  color: Colors.black,
+                  fontWeight: FontWeight.w400,
+                  fontSize: 40.sp,
+                ),
+              ),
+              SizedBox(height: 15.h),
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 30.w),
+                decoration: BoxDecoration(
+                  color: const Color(0xfff2f2f2),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<String>(
+                    value: controller.selectedHospitalType,
+                    isExpanded: true,
+                    isDense: true,
+                    dropdownColor: Colors.white,
+                    style: TextStyle(
+                      color: Colors.black87,
+                      fontSize: 36.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    items: const [
+                      DropdownMenuItem(value: "government", child: Text("Government")),
+                      DropdownMenuItem(value: "multi_speciality", child: Text("Multi Speciality")),
+                      DropdownMenuItem(value: "private", child: Text("Private")),
+                      DropdownMenuItem(value: "clinic", child: Text("Clinic / Nursing Home")),
+                      DropdownMenuItem(value: "general", child: Text("General")),
+                    ],
+                    onChanged: (v) {
+                      if (v != null) controller.selectedHospitalType = v;
+                    },
+                  ),
+                ),
+              ),
+              SizedBox(height: 40.h),
               CustomDropDown(
                 controller: controller.cityController,
                 width: double.maxFinite,

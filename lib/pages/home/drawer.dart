@@ -4,7 +4,10 @@ import 'package:admin/pages/auth/login/page.dart';
 import 'package:admin/pages/driver/unverified/list/page.dart';
 import 'package:admin/pages/driver/unverified/listAll.dart';
 import 'package:admin/pages/driver/verified/list/page.dart';
+import 'package:admin/pages/feedback/list/page.dart';
+import 'package:admin/pages/hospital_cities/list/page.dart';
 import 'package:admin/pages/hospitals/list/page.dart';
+import 'package:admin/pages/referral_config/page.dart';
 import 'package:admin/pages/rides/list/page.dart';
 import 'package:admin/pages/user/list/page.dart';
 import 'package:admin/utils/utils.dart';
@@ -53,6 +56,22 @@ class CustomDrawer extends StatelessWidget {
               ),
             ),
             onTap: () => Get.to(() => HospitalListScreen()),
+          ),
+          ListTile(
+            tileColor: context.theme.colorScheme.surface,
+            iconColor: context.theme.colorScheme.primary,
+            leading: Icon(Icons.map),
+            title: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20.w),
+              child: Text(
+                "Service Areas".tr,
+                overflow: TextOverflow.ellipsis,
+                style: context.textTheme.titleMedium!.copyWith(
+                  color: context.theme.colorScheme.primary,
+                ),
+              ),
+            ),
+            onTap: () => Get.to(() => HospitalCityListScreen()),
           ),
           ListTile(
             tileColor: context.theme.colorScheme.surface,
@@ -206,6 +225,41 @@ class CustomDrawer extends StatelessWidget {
               ),
             ),
             onTap: () => Get.to(() => UserListScreen()),
+          ),
+          ListTile(
+            tileColor: context.theme.colorScheme.surface,
+            iconColor: context.theme.colorScheme.primary,
+            leading: Icon(Icons.settings),
+            title: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20.w),
+              child: Text(
+                "Referral Config".tr,
+                overflow: TextOverflow.ellipsis,
+                style: context.textTheme.titleMedium!.copyWith(
+                  color: context.theme.colorScheme.primary,
+                ),
+              ),
+            ),
+            onTap: () {
+              Get.back();
+              Get.to(() => ReferralConfigScreen());
+            },
+          ),
+          ListTile(
+            tileColor: context.theme.colorScheme.surface,
+            iconColor: context.theme.colorScheme.primary,
+            leading: Icon(Icons.feedback),
+            title: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20.w),
+              child: Text(
+                "Feedback".tr,
+                overflow: TextOverflow.ellipsis,
+                style: context.textTheme.titleMedium!.copyWith(
+                  color: context.theme.colorScheme.primary,
+                ),
+              ),
+            ),
+            onTap: () => Get.to(() => FeedbackAdminScreen()),
           ),
           ListTile(
             tileColor: context.theme.colorScheme.surface,

@@ -1,0 +1,94 @@
+import 'package:admin/utils/utils.dart';
+import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:get/get.dart';
+import 'package:loader_overlay/loader_overlay.dart';
+import 'package:location/location.dart';
+
+class HospitalCityAddController extends GetxController {
+  final nameController = TextEditingController();
+  final latitudeController = TextEditingController();
+  final longitudeController = TextEditingController();
+  final radiusController = TextEditingController(text: "25");
+
+  final enabled = true.obs;
+
+  Future<void> handleSubmit() async {
+    if (await _checkInvalidInputs()) return;
+
+    final radius = double.tryParse(radiusController.text) ?? 0;
+    try {
+      Get.context!.loaderOverlay.show();
+      await httpPostRequest(
+        route: "/api/v2/admin/hospital/cities/add",
+        body: {
+          "name": nameController.text.trim(),
+          "lat": double.parse(latitudeController.text),
+          "lng": double.parse(longitudeController.text),
+          "radius_km": radius,
+          "enabled": enabled.value,
+        },
+      );
+      Get.back();
+    } on HTTPException catch (e) {
+      Fluttertoast.showToast(msg: e.detail);
+    } catch (e) {
+      safePrint(e);
+      Fluttertoast.showToast(msg: "Unexpected error occurred, please try again!");
+    } finally {
+      Get.context!.loaderOverlay.hide();
+    }
+  }
+
+  Future<bool> _checkInvalidInputs() async {
+    if (nameController.text.trim().isEmpty) {
+      Fluttertoast.showToast(msg: "City name is required");
+      return true;
+    }
+    final lat = double.tryParse(latitudeController.text);
+    if (lat == null || lat < -90 || lat > 90) {
+      Fluttertoast.showToast(msg: "Invalid latitude");
+      return true;
+    }
+    final lng = double.tryParse(longitudeController.text);
+    if (lng == null || lng < -180 || lng > 180) {
+      Fluttertoast.showToast(msg: "Invalid longitude");
+      return true;
+    }
+    final radius = double.tryParse(radiusController.text);
+    if (radius == null || radius <= 0) {
+      Fluttertoast.showToast(msg: "Enter a valid radius (km)");
+      return true;
+    }
+    return false;
+  }
+
+  Future<void> fillCurrentLocation() async {
+    try {
+      Location location = Location();
+
+      PermissionStatus permissionStatus = await location.requestPermission();
+      if (!(permissionStatus == PermissionStatus.granted || permissionStatus == PermissionStatus.grantedLimited)) {
+        Fluttertoast.showToast(msg: "Location permission denied!!");
+        return;
+      }
+
+      bool serviceEnabled = await location.serviceEnabled();
+      if (!serviceEnabled) {
+        serviceEnabled = await location.requestService();
+        if (!serviceEnabled) {
+          Fluttertoast.showToast(msg: "Location Service turned off");
+          return;
+        }
+      }
+
+      final data = await location.getLocation();
+      if (data.latitude == null || data.longitude == null) throw "Unable to find location";
+      latitudeController.text = data.latitude!.toString();
+      longitudeController.text = data.longitude!.toString();
+    } catch (e) {
+      safePrint(e);
+      Fluttertoast.showToast(msg: "Couldn't fetch location!!");
+    }
+  }
+}

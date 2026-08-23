@@ -63,7 +63,82 @@ Future<String?> _refreshAccessToken() async {
   return null;
 }
 
-Future<dynamic> httpPostRequest({required String route, required Map<String, dynamic> body, int successCode = 200, int retryCount = 0}) async {
+Future<dynamic> httpGetRequest({required String route, int successCode = 200, int retryCount = 0}) async {
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    String? token = prefs.getString("access_token");
+
+    if (token != null && _isTokenExpired(token)) {
+      final newToken = await _refreshAccessToken();
+      if (newToken != null) token = newToken;
+    }
+
+    final response = await http
+        .get(
+          Uri.parse(domain + route),
+          headers: <String, String>{
+            'Content-Type': 'application/json; charset=UTF-8',
+            'X-API-Key': apiKey,
+            'Authorization': token != null ? 'Bearer $token' : '',
+          },
+        )
+        .timeout(Duration(seconds: 15));
+
+    final responseText = utf8.decode(response.bodyBytes);
+    final decodedResponse = responseText.isNotEmpty ? jsonDecode(responseText) : {};
+
+    if (response.statusCode == successCode) {
+      return decodedResponse;
+    }
+
+    if (response.statusCode == 401 && retryCount == 0) {
+      final newToken = await _refreshAccessToken();
+      if (newToken != null) {
+        return httpGetRequest(route: route, successCode: successCode, retryCount: 1);
+      }
+      developer.log("JWT token invalid ${response.body}");
+      await prefs.remove("access_token");
+      await prefs.remove("refresh_token");
+      Get.offAll(() => LoginScreen());
+      throw HTTPException(decodedResponse["detail"] ?? "Auth expired, please login");
+    }
+
+    if (response.statusCode == 401) {
+      developer.log("JWT token invalid ${response.body}");
+      await prefs.remove("access_token");
+      await prefs.remove("refresh_token");
+      Get.offAll(() => LoginScreen());
+      throw HTTPException(decodedResponse["detail"] ?? "Auth expired, please login");
+    }
+
+    if (response.statusCode >= 400 && response.statusCode < 500) {
+      throw HTTPException(decodedResponse["detail"] ?? "Request failed");
+    }
+
+    throw HTTPException(decodedResponse["detail"] ?? "Server error, try again");
+  } on TimeoutException {
+    if (retryCount < maxRetries) {
+      final ceil = ((1 << retryCount) * 1000).clamp(1000, 32000);
+      await Future.delayed(Duration(milliseconds: Random().nextInt(ceil) + 1));
+      return httpGetRequest(route: route, successCode: successCode, retryCount: retryCount + 1);
+    }
+    throw HTTPException("Request timed out, please try again.");
+  } on HTTPException catch (e) {
+    rethrow;
+  } on SocketException {
+    if (retryCount < maxRetries) {
+      final ceil = ((1 << retryCount) * 1000).clamp(1000, 32000);
+      await Future.delayed(Duration(milliseconds: Random().nextInt(ceil) + 1));
+      return httpGetRequest(route: route, successCode: successCode, retryCount: retryCount + 1);
+    }
+    throw HTTPException("No internet connection.");
+  } catch (e) {
+    safePrint(e);
+    throw HTTPException("Connection timed out!!");
+  }
+}
+
+Future<dynamic> httpPostRequest({required String route, required dynamic body, int successCode = 200, int retryCount = 0}) async {
   try {
     final prefs = await SharedPreferences.getInstance();
     String? token = prefs.getString("access_token");

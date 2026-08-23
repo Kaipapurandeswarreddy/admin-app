@@ -99,7 +99,7 @@ class AmbulanceAddController extends GetxController {
       return true;
     }
     final driverShareDouble = double.tryParse(driverShareController.text);
-    if (driverShareDouble == null || driverShareDouble < 0 || driverShareDouble > 100) {
+    if (driverShareDouble == null || driverShareDouble < 1 || driverShareDouble > 100) {
       Fluttertoast.showToast(msg: "Invalid driver share");
       return true;
     }
