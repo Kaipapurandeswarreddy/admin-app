@@ -1,3 +1,5 @@
+import 'package:admin/pages/hospital_md/login/page.dart';
+import 'package:admin/pages/hospital_md/signup/page.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -73,6 +75,29 @@ class LoginScreen extends StatelessWidget {
                             Spacer(),
                           ],
                         ),
+                      ),
+                      SizedBox(height: 60.h),
+                      OutlinedButton(
+                        onPressed: () => Get.to(() => HospitalMDLoginScreen()),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: context.theme.colorScheme.primary,
+                          side: BorderSide(color: context.theme.colorScheme.primary),
+                          padding: EdgeInsets.symmetric(vertical: 35.h),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30.r)),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.local_hospital, size: 45.sp),
+                            SizedBox(width: 20.w),
+                            Text("Hospital MD Login".tr, style: context.textTheme.titleMedium),
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: 30.h),
+                      TextButton(
+                        onPressed: () => Get.to(() => HospitalMDSignupScreen()),
+                        child: Text("Hospital MD Signup".tr, style: context.textTheme.titleMedium!.copyWith(color: context.theme.colorScheme.primary)),
                       ),
                       Spacer(),
                       Row(

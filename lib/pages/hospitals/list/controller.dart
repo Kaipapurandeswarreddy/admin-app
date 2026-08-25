@@ -1,24 +1,75 @@
 import 'package:admin/models/hospital.dart';
 import 'package:admin/pages/hospitals/edit/page.dart';
 import 'package:admin/utils/utils.dart';
+import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 class HospitalListController extends GetxController {
   final hospitals = Rx<List<Hospital>>([]);
+  final filteredHospitals = Rx<List<Hospital>>([]);
+  final searchQuery = "".obs;
+  final sortOption = "name_asc".obs;
+  final searchController = TextEditingController();
 
   @override
   void onInit() {
     super.onInit();
     loadHospitals();
+    ever(searchQuery, (_) => _applyFilters());
+    ever(sortOption, (_) => _applyFilters());
   }
 
   Future<void> loadHospitals() async {
     Get.context!.loaderOverlay.show();
     await Hospital.fetchAndStore();
-    hospitals.value = await Hospital.loadFromLocal();
+    final list = await Hospital.loadFromLocal();
+    hospitals.value = list;
+    _applyFilters();
     Get.context!.loaderOverlay.hide();
+  }
+
+  void setSearchQuery(String q) {
+    searchQuery.value = q;
+  }
+
+  void setSortOption(String option) {
+    sortOption.value = option;
+  }
+
+  @override
+  void onClose() {
+    searchController.dispose();
+    super.onClose();
+  }
+
+  void _applyFilters() {
+    var list = List<Hospital>.from(hospitals.value);
+    final q = searchQuery.value.trim().toLowerCase();
+    if (q.isNotEmpty) {
+      list = list.where((h) {
+        final name = h.name.tr.toLowerCase();
+        final city = h.city.tr.toLowerCase();
+        final address = h.address.tr.toLowerCase();
+        return name.contains(q) || city.contains(q) || address.contains(q);
+      }).toList();
+    }
+    switch (sortOption.value) {
+      case "name_asc":
+        list.sort((a, b) => a.name.tr.toLowerCase().compareTo(b.name.tr.toLowerCase()));
+        break;
+      case "name_desc":
+        list.sort((a, b) => b.name.tr.toLowerCase().compareTo(a.name.tr.toLowerCase()));
+        break;
+      case "city_asc":
+        list.sort((a, b) => a.city.tr.toLowerCase().compareTo(b.city.tr.toLowerCase()));
+        break;
+      case "recent":
+        list.sort((a, b) => b.id.compareTo(a.id));
+        break;
+    }
+    filteredHospitals.value = list;
   }
 
   Future<void> handleDelete(Hospital hospital) async {

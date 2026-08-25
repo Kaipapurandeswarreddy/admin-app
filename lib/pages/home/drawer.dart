@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:admin/models/ride.dart';
 import 'package:admin/pages/ambulance/list/page.dart';
 import 'package:admin/pages/auth/login/page.dart';
@@ -5,7 +7,13 @@ import 'package:admin/pages/driver/unverified/list/page.dart';
 import 'package:admin/pages/driver/unverified/listAll.dart';
 import 'package:admin/pages/driver/verified/list/page.dart';
 import 'package:admin/pages/feedback/list/page.dart';
+import 'package:admin/pages/hospital/analytics/page.dart';
+import 'package:admin/pages/hospital/dashboard/page.dart';
+import 'package:admin/pages/hospital/profile/page.dart';
+import 'package:admin/pages/hospital/receptionists/list/page.dart';
+import 'package:admin/pages/hospital/rides/page.dart';
 import 'package:admin/pages/hospital_cities/list/page.dart';
+import 'package:admin/pages/hospital_pending/list/page.dart';
 import 'package:admin/pages/hospitals/list/page.dart';
 import 'package:admin/pages/referral_config/page.dart';
 import 'package:admin/pages/rides/list/page.dart';
@@ -28,35 +36,150 @@ class CustomDrawer extends StatelessWidget {
     return Drawer(
       backgroundColor: context.theme.colorScheme.onPrimary,
       width: MediaQuery.of(context).size.width * 2 / 3,
-      child: ListView(
-        padding: EdgeInsets.zero,
-        shrinkWrap: true,
-        children: [
-          DrawerHeader(
-            margin: EdgeInsets.zero,
-            decoration: BoxDecoration(
-              color: context.theme.colorScheme.primary,
-            ),
-            child: Image.asset(
-              "assets/ambigo/logo_nobg.PNG",
-            ),
-          ),
-          ListTile(
-            tileColor: context.theme.colorScheme.surface,
-            iconColor: context.theme.colorScheme.primary,
-            leading: Icon(Icons.location_city),
-            title: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20.w),
-              child: Text(
-                "Hospitals".tr,
-                overflow: TextOverflow.ellipsis,
-                style: context.textTheme.titleMedium!.copyWith(
-                  color: context.theme.colorScheme.primary,
+      child: Obx(() {
+        final isMD = controller.isHospitalMD.value;
+        if (isMD) {
+          return ListView(
+            padding: EdgeInsets.zero,
+            shrinkWrap: true,
+            children: [
+              DrawerHeader(
+                margin: EdgeInsets.zero,
+                decoration: BoxDecoration(color: context.theme.colorScheme.primary),
+                child: Image.asset("assets/ambigo/logo_nobg.PNG"),
+              ),
+              ListTile(
+                tileColor: context.theme.colorScheme.surface,
+                iconColor: context.theme.colorScheme.primary,
+                leading: Icon(Icons.dashboard),
+                title: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 20.w),
+                  child: Text("Dashboard".tr, overflow: TextOverflow.ellipsis, style: context.textTheme.titleMedium!.copyWith(color: context.theme.colorScheme.primary)),
                 ),
+                onTap: () => Get.to(() => HospitalDashboardScreen()),
+              ),
+              ListTile(
+                tileColor: context.theme.colorScheme.surface,
+                iconColor: context.theme.colorScheme.primary,
+                leading: Icon(Icons.people),
+                title: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 20.w),
+                  child: Text("Receptionists".tr, overflow: TextOverflow.ellipsis, style: context.textTheme.titleMedium!.copyWith(color: context.theme.colorScheme.primary)),
+                ),
+                onTap: () => Get.to(() => HospitalReceptionistListScreen()),
+              ),
+              ListTile(
+                tileColor: context.theme.colorScheme.surface,
+                iconColor: context.theme.colorScheme.primary,
+                leading: Icon(Icons.local_hospital),
+                title: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 20.w),
+                  child: Text("My Hospital".tr, overflow: TextOverflow.ellipsis, style: context.textTheme.titleMedium!.copyWith(color: context.theme.colorScheme.primary)),
+                ),
+                onTap: () => Get.to(() => HospitalProfileScreen()),
+              ),
+              ListTile(
+                tileColor: context.theme.colorScheme.surface,
+                iconColor: context.theme.colorScheme.primary,
+                leading: Icon(Icons.drive_eta),
+                title: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 20.w),
+                  child: Text("Rides".tr, overflow: TextOverflow.ellipsis, style: context.textTheme.titleMedium!.copyWith(color: context.theme.colorScheme.primary)),
+                ),
+                onTap: () => Get.to(() => HospitalRidesScreen()),
+              ),
+              ListTile(
+                tileColor: context.theme.colorScheme.surface,
+                iconColor: context.theme.colorScheme.primary,
+                leading: Icon(Icons.analytics),
+                title: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 20.w),
+                  child: Text("Analytics".tr, overflow: TextOverflow.ellipsis, style: context.textTheme.titleMedium!.copyWith(color: context.theme.colorScheme.primary)),
+                ),
+                onTap: () => Get.to(() => HospitalAnalyticsScreen()),
+              ),
+              ListTile(
+                tileColor: context.theme.colorScheme.surface,
+                iconColor: context.theme.colorScheme.primary,
+                leading: Icon(Icons.language),
+                title: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 20.w),
+                  child: Text("language".tr, overflow: TextOverflow.ellipsis, style: context.textTheme.titleMedium!.copyWith(color: context.theme.colorScheme.primary)),
+                ),
+                onTap: () {
+                  Get.bottomSheet(
+                    Container(
+                      color: Colors.white,
+                      padding: EdgeInsets.all(20),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text('select_language'.tr.tr, style: context.textTheme.titleLarge),
+                          SizedBox(height: 20),
+                          ListTile(title: Text('english'.tr.tr), onTap: () { Get.updateLocale(const Locale('en', 'US')); Get.back(); }),
+                          ListTile(title: Text('hindi'.tr.tr), onTap: () { Get.updateLocale(const Locale('hi', 'IN')); Get.back(); }),
+                          ListTile(title: Text('telugu'.tr.tr), onTap: () { Get.updateLocale(const Locale('te', 'IN')); Get.back(); }),
+                          ListTile(title: Text('kannada'.tr.tr), onTap: () { Get.updateLocale(const Locale('kn', 'IN')); Get.back(); }),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+              ListTile(
+                tileColor: context.theme.colorScheme.primary,
+                iconColor: context.theme.colorScheme.surface,
+                titleTextStyle: context.textTheme.titleMedium,
+                leading: Icon(Icons.logout),
+                title: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 20.w),
+                  child: Text("Logout".tr, overflow: TextOverflow.ellipsis, style: context.textTheme.titleMedium!.copyWith(color: context.theme.colorScheme.surface)),
+                ),
+                onTap: () async {
+                  final prefs = await SharedPreferences.getInstance();
+                  try {
+                    final token = prefs.getString("access_token");
+                    if (token != null) {
+                      await httpPostRequest(route: "/api/v2/auth/logout", body: {});
+                    }
+                  } catch (_) {}
+                  await prefs.remove("access_token");
+                  await prefs.remove("refresh_token");
+                  Get.offAll(() => LoginScreen());
+                },
+              ),
+            ],
+          );
+        }
+        return ListView(
+          padding: EdgeInsets.zero,
+          shrinkWrap: true,
+          children: [
+            DrawerHeader(
+              margin: EdgeInsets.zero,
+              decoration: BoxDecoration(
+                color: context.theme.colorScheme.primary,
+              ),
+              child: Image.asset(
+                "assets/ambigo/logo_nobg.PNG",
               ),
             ),
-            onTap: () => Get.to(() => HospitalListScreen()),
-          ),
+            ListTile(
+              tileColor: context.theme.colorScheme.surface,
+              iconColor: context.theme.colorScheme.primary,
+              leading: Icon(Icons.location_city),
+              title: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 20.w),
+                child: Text(
+                  "Hospitals".tr,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.textTheme.titleMedium!.copyWith(
+                    color: context.theme.colorScheme.primary,
+                  ),
+                ),
+              ),
+              onTap: () => Get.to(() => HospitalListScreen()),
+            ),
           ListTile(
             tileColor: context.theme.colorScheme.surface,
             iconColor: context.theme.colorScheme.primary,
@@ -73,6 +196,23 @@ class CustomDrawer extends StatelessWidget {
             ),
             onTap: () => Get.to(() => HospitalCityListScreen()),
           ),
+          Obx(() => ListTile(
+                tileColor: context.theme.colorScheme.surface,
+                iconColor: context.theme.colorScheme.primary,
+                leading: Icon(Icons.pending_actions),
+                trailing: controller.pendingHospUpdates.value ? Icon(Icons.notification_important, color: Colors.red) : null,
+                title: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 20.w),
+                  child: Text(
+                    "Pending Hospitals".tr,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.textTheme.titleMedium!.copyWith(
+                      color: context.theme.colorScheme.primary,
+                    ),
+                  ),
+                ),
+                onTap: () => Get.to(() => PendingHospitalListScreen()),
+              )),
           ListTile(
             tileColor: context.theme.colorScheme.surface,
             iconColor: context.theme.colorScheme.primary,
@@ -327,20 +467,55 @@ class CustomDrawer extends StatelessWidget {
             },
           ),
         ],
-      ),
+      );
+    }),
     );
   }
 }
 
 class CustomDrawerController extends GetxController {
   final unvrfDriverUpdates = false.obs;
+  final pendingHospUpdates = false.obs;
+  final isHospitalMD = false.obs;
+
+  String? _getRoleFromToken(String token) {
+    try {
+      final parts = token.split(".");
+      if (parts.length != 3) return null;
+      String body = parts[1].replaceAll('-', '+').replaceAll('_', '/');
+      switch (body.length % 4) {
+        case 2:
+          body += '==';
+          break;
+        case 3:
+          body += '=';
+          break;
+      }
+      final payload = utf8.decode(base64.decode(body));
+      final data = jsonDecode(payload);
+      return data["role"]?.toString();
+    } catch (_) {
+      return null;
+    }
+  }
 
   @override
   void onInit() {
     super.onInit();
+    SharedPreferences.getInstance().then((prefs) {
+      final token = prefs.getString("access_token");
+      if (token != null) {
+        final role = _getRoleFromToken(token);
+        if (role == "hospital_md") isHospitalMD.value = true;
+      }
+    });
     httpPostRequest(route: "/api/v2/admin/drivers/unverified/counter", body: {}).then((response) async {
       final prefs = await SharedPreferences.getInstance();
       if (prefs.getString("unvrf_driver_counter") != response) unvrfDriverUpdates.value = true;
+    }).catchError((error) {});
+    httpPostRequest(route: "/api/v2/admin/hospitals/pending/counter", body: {}).then((response) async {
+      final count = response is Map ? response["count"] : response;
+      if (count != null && count.toString() != "0") pendingHospUpdates.value = true;
     }).catchError((error) {});
   }
 }

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:admin/pages/auth/login/page.dart';
 import 'package:admin/pages/home/page.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -28,19 +30,49 @@ Future<bool> checkLogIn() async {
   return loggedIn;
 }
 
+String? _getRoleFromToken(String token) {
+  try {
+    final parts = token.split(".");
+    if (parts.length != 3) return null;
+    String body = parts[1].replaceAll('-', '+').replaceAll('_', '/');
+    switch (body.length % 4) {
+      case 2:
+        body += '==';
+        break;
+      case 3:
+        body += '=';
+        break;
+    }
+    final payload = utf8.decode(base64.decode(body));
+    final data = jsonDecode(payload);
+    return data["role"]?.toString();
+  } catch (_) {
+    return null;
+  }
+}
+
+Future<String?> getStoredRole() async {
+  final prefs = await SharedPreferences.getInstance();
+  final token = prefs.getString("access_token");
+  if (token == null) return null;
+  return _getRoleFromToken(token);
+}
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
   final loggedIn = await checkLogIn();
-  SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]).then((value) => runApp(MyApp(loggedIn: loggedIn)));
+  final role = await getStoredRole();
+  SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]).then((value) => runApp(MyApp(loggedIn: loggedIn, role: role)));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key, required this.loggedIn});
+  const MyApp({super.key, required this.loggedIn, this.role});
 
   final bool loggedIn;
+  final String? role;
 
   // This widget is the root of your application.
   @override
