@@ -89,6 +89,13 @@ class HospitalCityEditScreen extends StatelessWidget {
                 leading: Icons.radar,
                 textInputType: TextInputType.number,
               ),
+              CustomInputField(
+                controller: controller.capController,
+                title: "Max per category (5-60, default 40)",
+                placeholder: "40",
+                leading: Icons.numbers,
+                textInputType: TextInputType.number,
+              ),
               SizedBox(height: 10.h),
               Row(
                 children: [

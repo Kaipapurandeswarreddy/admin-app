@@ -29,12 +29,26 @@ class HospitalReceptionistListScreen extends StatelessWidget {
           separatorBuilder: (_, __) => SizedBox(height: 20.h),
           itemBuilder: (context, i) {
             final r = controller.receptionists.value[i];
+            final status = r.status ?? (r.active ? "active" : "invited");
+            final isInvited = status == "invited";
             return Card(
               child: ListTile(
                 leading: CircleAvatar(child: Icon(Icons.person)),
-                title: Text(r.username, style: context.textTheme.titleMedium),
-                subtitle: Text("${r.name} ${r.mobile ?? ''}"),
-                trailing: IconButton(icon: Icon(Icons.delete, color: Colors.red), onPressed: () => controller.handleDelete(r)),
+                title: Text(r.email ?? r.username, style: context.textTheme.titleMedium),
+                subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text("Username: ${r.username}"),
+                  Text("${r.name} ${r.mobile ?? ''}", style: context.textTheme.labelSmall),
+                  Container(
+                    margin: EdgeInsets.only(top: 6.h),
+                    padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
+                    decoration: BoxDecoration(color: isInvited ? Colors.orange : Colors.green, borderRadius: BorderRadius.circular(12.r)),
+                    child: Text(status.toUpperCase(), style: TextStyle(color: Colors.white, fontSize: 22.sp)),
+                  ),
+                ]),
+                trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                  IconButton(icon: Icon(Icons.send, color: Colors.blue), tooltip: "Resend invite", onPressed: () => controller.handleResendInvite(r)),
+                  IconButton(icon: Icon(Icons.delete, color: Colors.red), onPressed: () => controller.handleDelete(r)),
+                ]),
               ),
             );
           },

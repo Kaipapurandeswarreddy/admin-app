@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:admin/models/ambulance_types.dart';
 import 'package:admin/models/common.dart' as models;
 import 'package:admin/utils/utils.dart';
@@ -7,16 +9,54 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
 import 'package:flutter/services.dart';
 import 'package:location/location.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+String? _getRoleFromToken(String token) {
+  try {
+    final parts = token.split(".");
+    if (parts.length != 3) return null;
+    String body = parts[1].replaceAll('-', '+').replaceAll('_', '/');
+    switch (body.length % 4) {
+      case 0:
+        break;
+      case 1:
+        body += '===';
+        break;
+      case 2:
+        body += '==';
+        break;
+      case 3:
+        body += '=';
+        break;
+    }
+    final payload = utf8.decode(base64.decode(body));
+    final data = jsonDecode(payload);
+    return data["role"]?.toString();
+  } catch (_) {
+    return null;
+  }
+}
 
 class HomeController extends GetxController {
   @override
   void onInit() {
     super.onInit();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await checkLocationService().then((location) => updateLocation(location)).catchError((error) {
-        Fluttertoast.showToast(msg: error.toString());
-      });
-      await updateFcmToken();
+      // Skip admin-only calls for hospital MD
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString("access_token");
+      final role = token != null ? _getRoleFromToken(token) : null;
+      final isHospitalMD = role == "hospital_md";
+      if (!isHospitalMD) {
+        await checkLocationService().then((location) => updateLocation(location)).catchError((error) {
+          Fluttertoast.showToast(msg: error.toString());
+        });
+        await updateFcmToken();
+      } else {
+        // MD still needs ambulance types for any shared UI, but skip admin profile updates
+        AmbulanceType.fetchAndStore();
+        return;
+      }
       await checkOverlayPermission();
       AmbulanceType.fetchAndStore();
     });
@@ -37,6 +77,10 @@ class HomeController extends GetxController {
 
 Future<void> updateFcmToken() async {
   try {
+    // Skip for hospital MD — admin profile endpoint is admin-only
+    final prefsRole = await SharedPreferences.getInstance();
+    final tokenRole = prefsRole.getString("access_token");
+    if (tokenRole != null && _getRoleFromToken(tokenRole) == "hospital_md") return;
     await FirebaseMessaging.instance.requestPermission(alert: true, badge: true, sound: true);
     final fcmToken = await FirebaseMessaging.instance.getToken();
     if (fcmToken != null) {
@@ -59,6 +103,9 @@ Future<void> updateFcmToken() async {
 
 Future<void> updateLocation(LocationData location) async {
   try {
+    final prefsRole = await SharedPreferences.getInstance();
+    final tokenRole = prefsRole.getString("access_token");
+    if (tokenRole != null && _getRoleFromToken(tokenRole) == "hospital_md") return;
     await httpPostRequest(
       route: "/api/v2/admin/profile/location",
       body: models.Location(latitude: location.latitude!, longitude: location.longitude!).toJSON(),

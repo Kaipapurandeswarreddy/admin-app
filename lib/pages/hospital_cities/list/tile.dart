@@ -5,11 +5,12 @@ import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:get/get.dart';
 
 class HospitalCityTile extends StatelessWidget {
-  const HospitalCityTile({super.key, required this.city, required this.handleEdit, required this.handleDelete});
+  const HospitalCityTile({super.key, required this.city, required this.handleEdit, required this.handleDelete, required this.handleSync});
 
   final HospitalCity city;
   final Function(HospitalCity) handleEdit;
   final Function(HospitalCity) handleDelete;
+  final Function(HospitalCity) handleSync;
 
   @override
   Widget build(BuildContext context) {
@@ -73,12 +74,22 @@ class HospitalCityTile extends StatelessWidget {
             ),
             SizedBox(height: 10.h),
             Text(
-              "Radius: ${city.radiusKm.toStringAsFixed(1)} km",
+              "Radius: ${city.radiusKm.toStringAsFixed(1)} km • Cap: ${city.maxPerCategory}/cat",
               style: context.textTheme.labelMedium,
             ),
             Text(
               "Last synced: ${city.lastFetchedText}",
               style: context.textTheme.labelMedium,
+            ),
+            SizedBox(height: 16.h),
+            Align(
+              alignment: Alignment.centerRight,
+              child: ElevatedButton.icon(
+                onPressed: () => handleSync(city),
+                icon: Icon(Icons.sync, size: 36.w),
+                label: Text("Sync this area", style: TextStyle(fontSize: 28.sp)),
+                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFF520D), foregroundColor: Colors.white),
+              ),
             ),
           ],
         ),

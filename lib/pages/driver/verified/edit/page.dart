@@ -11,12 +11,20 @@ import 'package:get/get.dart';
 
 import 'controller.dart';
 
-Uint8List _decodeImage(String base64) {
+Uint8List? _getImageBytes(String? imageStr) {
+  if (imageStr == null || imageStr.isEmpty) return null;
+  if (imageStr.startsWith("http://") || imageStr.startsWith("https://") || imageStr.startsWith("/api/")) return null;
   try {
-    return base64Decode(base64);
+    return base64Decode(imageStr);
   } catch (_) {
-    return Uint8List(0);
+    return null;
   }
+}
+
+String? _getImageUrl(String? imageStr) {
+  if (imageStr == null || imageStr.isEmpty) return null;
+  if (imageStr.startsWith("http://") || imageStr.startsWith("https://") || imageStr.startsWith("/api/")) return imageStr;
+  return null;
 }
 
 class VerifiedDriverEditScreen extends StatelessWidget {
@@ -74,7 +82,8 @@ class VerifiedDriverEditScreen extends StatelessWidget {
               SizedBox(height: 60.h),
               ImageUploadCard(
                 title: "Portrait Image",
-                image: _decodeImage(driver.photo),
+                image: _getImageBytes(driver.photo),
+                imageUrl: _getImageUrl(driver.photo),
                 onImageUpdate: (img) => controller.photo = base64Encode(img),
               ),
               SizedBox(height: 40.h),
@@ -98,7 +107,8 @@ class VerifiedDriverEditScreen extends StatelessWidget {
               ImageUploadCard(
                 title: "Proof of Identity",
                 hint: "eg: Aadhar, PAN",
-                image: _decodeImage(driver.details!.poiImage),
+                image: _getImageBytes(driver.details?.poiImage),
+                imageUrl: _getImageUrl(driver.details?.poiImage),
                 onImageUpdate: (img) => controller.poiImage = base64Encode(img),
               ),
               SizedBox(height: 40.h),
@@ -112,7 +122,8 @@ class VerifiedDriverEditScreen extends StatelessWidget {
               SizedBox(height: 60.h),
               ImageUploadCard(
                 title: "RC Image",
-                image: _decodeImage(driver.details!.rcImage),
+                image: _getImageBytes(driver.details?.rcImage),
+                imageUrl: _getImageUrl(driver.details?.rcImage),
                 onImageUpdate: (img) => controller.rcImage = base64Encode(img),
               ),
               SizedBox(height: 40.h),
@@ -126,7 +137,8 @@ class VerifiedDriverEditScreen extends StatelessWidget {
               SizedBox(height: 60.h),
               ImageUploadCard(
                 title: "DL Image",
-                image: _decodeImage(driver.details!.dlImage),
+                image: _getImageBytes(driver.details?.dlImage),
+                imageUrl: _getImageUrl(driver.details?.dlImage),
                 onImageUpdate: (img) => controller.dlImage = base64Encode(img),
               ),
               SizedBox(height: 80.h),

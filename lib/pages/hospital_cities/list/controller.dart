@@ -32,14 +32,14 @@ class HospitalCityListController extends GetxController {
     }
   }
 
-  Future<void> handleSync() async {
+  Future<void> handleSyncCity(HospitalCity city) async {
     try {
       Get.context!.loaderOverlay.show();
       final response = await httpPostRequest(
-        route: "/api/v2/admin/hospital/cities/sync",
-        body: {},
+        route: "/api/v2/admin/hospital/city/sync",
+        body: {"id": city.id},
       );
-      Fluttertoast.showToast(msg: "Sync completed: ${response?['changed'] ?? 0} hospitals updated");
+      Fluttertoast.showToast(msg: "Synced ${city.name}: ${response?['changed'] ?? 0} hospitals");
       await loadCities();
     } on HTTPException catch (e) {
       Fluttertoast.showToast(msg: e.detail);

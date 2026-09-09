@@ -4,7 +4,10 @@ class HospitalReceptionist {
     required this.username,
     required this.name,
     this.mobile,
+    this.email,
     required this.active,
+    this.status,
+    this.mustChangePassword = false,
     this.createdAt,
   });
 
@@ -12,7 +15,10 @@ class HospitalReceptionist {
   final String username;
   final String name;
   final String? mobile;
+  final String? email;
   final bool active;
+  final String? status;
+  final bool mustChangePassword;
   final DateTime? createdAt;
 
   static HospitalReceptionist fromJSON(Map<String, dynamic> json) {
@@ -25,7 +31,10 @@ class HospitalReceptionist {
       username: json['username']?.toString() ?? "",
       name: json['name']?.toString() ?? "",
       mobile: json['mobile']?.toString(),
+      email: json['email']?.toString(),
       active: json['active'] == true,
+      status: json['status']?.toString() ?? (json['active'] == true ? "active" : "invited"),
+      mustChangePassword: json['must_change_password'] == true,
       createdAt: created,
     );
   }

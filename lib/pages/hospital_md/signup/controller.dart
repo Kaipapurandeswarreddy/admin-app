@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:admin/pages/hospital_md/pending/page.dart';
 import 'package:admin/utils/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -83,8 +84,9 @@ class HospitalMDSignupController extends GetxController {
           "otp": otpController.text.trim(),
         },
       );
+      final submittedMobile = mdNumberController.text.trim();
       Fluttertoast.showToast(msg: "Signup submitted for verification");
-      Get.back();
+      Get.off(() => HospitalMDPendingScreen(mobile: submittedMobile));
     } on HTTPException catch (e) {
       Fluttertoast.showToast(msg: e.detail);
     } catch (e) {

@@ -13,6 +13,7 @@ import 'package:admin/pages/hospital/profile/page.dart';
 import 'package:admin/pages/hospital/receptionists/list/page.dart';
 import 'package:admin/pages/hospital/rides/page.dart';
 import 'package:admin/pages/hospital_cities/list/page.dart';
+import 'package:admin/pages/hospital_mds/list/page.dart';
 import 'package:admin/pages/hospital_pending/list/page.dart';
 import 'package:admin/pages/hospitals/list/page.dart';
 import 'package:admin/pages/referral_config/page.dart';
@@ -213,6 +214,22 @@ class CustomDrawer extends StatelessWidget {
                 ),
                 onTap: () => Get.to(() => PendingHospitalListScreen()),
               )),
+          ListTile(
+            tileColor: context.theme.colorScheme.surface,
+            iconColor: context.theme.colorScheme.primary,
+            leading: Icon(Icons.admin_panel_settings),
+            title: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20.w),
+              child: Text(
+                "MD Logins".tr,
+                overflow: TextOverflow.ellipsis,
+                style: context.textTheme.titleMedium!.copyWith(
+                  color: context.theme.colorScheme.primary,
+                ),
+              ),
+            ),
+            onTap: () => Get.to(() => HospitalMDListScreen()),
+          ),
           ListTile(
             tileColor: context.theme.colorScheme.surface,
             iconColor: context.theme.colorScheme.primary,
@@ -484,6 +501,11 @@ class CustomDrawerController extends GetxController {
       if (parts.length != 3) return null;
       String body = parts[1].replaceAll('-', '+').replaceAll('_', '/');
       switch (body.length % 4) {
+        case 0:
+          break;
+        case 1:
+          body += '===';
+          break;
         case 2:
           body += '==';
           break;
@@ -502,20 +524,24 @@ class CustomDrawerController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    SharedPreferences.getInstance().then((prefs) {
+    SharedPreferences.getInstance().then((prefs) async {
       final token = prefs.getString("access_token");
       if (token != null) {
         final role = _getRoleFromToken(token);
-        if (role == "hospital_md") isHospitalMD.value = true;
+        if (role == "hospital_md") {
+          isHospitalMD.value = true;
+          return;
+        }
       }
+      // Admin-only counters — don't call with MD token (would 403)
+      httpPostRequest(route: "/api/v2/admin/drivers/unverified/counter", body: {}).then((response) async {
+        final prefs2 = await SharedPreferences.getInstance();
+        if (prefs2.getString("unvrf_driver_counter") != response) unvrfDriverUpdates.value = true;
+      }).catchError((error) {});
+      httpPostRequest(route: "/api/v2/admin/hospitals/pending/counter", body: {}).then((response) async {
+        final count = response is Map ? response["count"] : response;
+        if (count != null && count.toString() != "0") pendingHospUpdates.value = true;
+      }).catchError((error) {});
     });
-    httpPostRequest(route: "/api/v2/admin/drivers/unverified/counter", body: {}).then((response) async {
-      final prefs = await SharedPreferences.getInstance();
-      if (prefs.getString("unvrf_driver_counter") != response) unvrfDriverUpdates.value = true;
-    }).catchError((error) {});
-    httpPostRequest(route: "/api/v2/admin/hospitals/pending/counter", body: {}).then((response) async {
-      final count = response is Map ? response["count"] : response;
-      if (count != null && count.toString() != "0") pendingHospUpdates.value = true;
-    }).catchError((error) {});
   }
 }

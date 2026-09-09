@@ -30,12 +30,6 @@ class HospitalCityListScreen extends StatelessWidget {
                 Expanded(child: SizedBox()),
                 SizedBox(width: 20.w),
                 TextButton.icon(
-                  onPressed: controller.handleSync,
-                  icon: const Icon(Icons.sync),
-                  label: Text('Sync Now'),
-                ),
-                SizedBox(width: 20.w),
-                TextButton.icon(
                   onPressed: () async {
                     await Get.to(() => HospitalCityAddScreen());
                     await controller.loadCities();
@@ -52,7 +46,9 @@ class HospitalCityListScreen extends StatelessWidget {
         child: Obx(() => controller.cities.value.isEmpty
             ? Center(child: Text("No service areas yet. Add one to start seeding hospitals.", style: context.textTheme.titleMedium))
             : ListView(
-                children: controller.cities.value.map((c) => HospitalCityTile(city: c, handleEdit: controller.handleEdit, handleDelete: controller.handleDelete)).toList(),
+                children: controller.cities.value
+                    .map((c) => HospitalCityTile(city: c, handleEdit: controller.handleEdit, handleDelete: controller.handleDelete, handleSync: controller.handleSyncCity))
+                    .toList(),
               )),
       ),
     );

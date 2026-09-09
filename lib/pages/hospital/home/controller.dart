@@ -58,4 +58,22 @@ class HospitalHomeController extends GetxController {
       Get.context!.loaderOverlay.hide();
     }
   }
+
+  Future<void> handleResendInvite(HospitalReceptionist r) async {
+    final confirm = await requestConfirmation(title: "Resend invite?", content: "Resend credentials to ${r.email ?? r.username}?");
+    if (!confirm) return;
+    try {
+      Get.context!.loaderOverlay.show();
+      await httpPostRequest(route: "/api/v2/hospital/receptionist/resend-invite", body: {"id": r.id});
+      await loadReceptionists();
+      Fluttertoast.showToast(msg: "Invite resent");
+    } on HTTPException catch (e) {
+      Fluttertoast.showToast(msg: e.detail);
+    } catch (e) {
+      safePrint(e);
+      Fluttertoast.showToast(msg: "Resend failed");
+    } finally {
+      Get.context!.loaderOverlay.hide();
+    }
+  }
 }

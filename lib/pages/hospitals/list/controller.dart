@@ -11,6 +11,7 @@ class HospitalListController extends GetxController {
   final filteredHospitals = Rx<List<Hospital>>([]);
   final searchQuery = "".obs;
   final sortOption = "name_asc".obs;
+  final filterOption = "all".obs;
   final searchController = TextEditingController();
 
   @override
@@ -19,6 +20,7 @@ class HospitalListController extends GetxController {
     loadHospitals();
     ever(searchQuery, (_) => _applyFilters());
     ever(sortOption, (_) => _applyFilters());
+    ever(filterOption, (_) => _applyFilters());
   }
 
   Future<void> loadHospitals() async {
@@ -38,6 +40,10 @@ class HospitalListController extends GetxController {
     sortOption.value = option;
   }
 
+  void setFilterOption(String option) {
+    filterOption.value = option;
+  }
+
   @override
   void onClose() {
     searchController.dispose();
@@ -46,6 +52,12 @@ class HospitalListController extends GetxController {
 
   void _applyFilters() {
     var list = List<Hospital>.from(hospitals.value);
+    // filter by source/mode
+    if (filterOption.value == "seeded") {
+      list = list.where((h) => h.isSeeded).toList();
+    } else if (filterOption.value == "md") {
+      list = list.where((h) => !h.isSeeded).toList();
+    }
     final q = searchQuery.value.trim().toLowerCase();
     if (q.isNotEmpty) {
       list = list.where((h) {

@@ -99,6 +99,18 @@ class HospitalListScreen extends StatelessWidget {
                   ),
                 ),
                 SizedBox(width: 20.w),
+                Obx(() => DropdownButton<String>(
+                      value: controller.filterOption.value,
+                      underline: const SizedBox.shrink(),
+                      icon: const Icon(Icons.filter_list),
+                      items: [
+                        DropdownMenuItem(value: "all", child: Text("All".tr)),
+                        DropdownMenuItem(value: "seeded", child: Text("Seeded".tr)),
+                        DropdownMenuItem(value: "md", child: Text("MD Hospitals".tr)),
+                      ],
+                      onChanged: (v) => v != null ? controller.setFilterOption(v) : null,
+                    )),
+                SizedBox(width: 20.w),
                 Obx(() => TextButton.icon(
                       onPressed: () => _showSortSheet(context),
                       icon: Icon(Icons.sort, color: controller.sortOption.value != "name_asc" ? context.theme.colorScheme.primary : null),

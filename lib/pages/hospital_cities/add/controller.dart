@@ -10,6 +10,7 @@ class HospitalCityAddController extends GetxController {
   final latitudeController = TextEditingController();
   final longitudeController = TextEditingController();
   final radiusController = TextEditingController(text: "25");
+  final capController = TextEditingController(text: "40");
 
   final enabled = true.obs;
 
@@ -17,6 +18,7 @@ class HospitalCityAddController extends GetxController {
     if (await _checkInvalidInputs()) return;
 
     final radius = double.tryParse(radiusController.text) ?? 0;
+    final cap = int.tryParse(capController.text) ?? 40;
     try {
       Get.context!.loaderOverlay.show();
       await httpPostRequest(
@@ -26,6 +28,7 @@ class HospitalCityAddController extends GetxController {
           "lat": double.parse(latitudeController.text),
           "lng": double.parse(longitudeController.text),
           "radius_km": radius,
+          "max_per_category": cap,
           "enabled": enabled.value,
         },
       );
@@ -58,6 +61,11 @@ class HospitalCityAddController extends GetxController {
     final radius = double.tryParse(radiusController.text);
     if (radius == null || radius <= 0) {
       Fluttertoast.showToast(msg: "Enter a valid radius (km)");
+      return true;
+    }
+    final cap = int.tryParse(capController.text);
+    if (cap == null || cap < 5 || cap > 60) {
+      Fluttertoast.showToast(msg: "Cap must be 5-60 per category");
       return true;
     }
     return false;

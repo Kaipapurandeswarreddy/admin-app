@@ -7,6 +7,7 @@ class HospitalCity {
     required this.radiusKm,
     required this.enabled,
     this.lastFetched,
+    this.maxPerCategory = 40,
   });
 
   final String id;
@@ -16,6 +17,7 @@ class HospitalCity {
   final double radiusKm;
   final bool enabled;
   final DateTime? lastFetched;
+  final int maxPerCategory;
 
   static HospitalCity fromJSON(Map<String, dynamic> json) {
     final radiusM = (json['radius_m'] as num?)?.toInt() ?? 0;
@@ -24,6 +26,11 @@ class HospitalCity {
     if (fetched != null && fetched is String) {
       lastFetched = DateTime.tryParse(fetched);
     }
+    final capRaw = json['max_per_category'] ?? json['maxPerCategory'];
+    int cap = 40;
+    if (capRaw is num) cap = capRaw.toInt();
+    if (cap < 5) cap = 40;
+    if (cap > 60) cap = 60;
     return HospitalCity(
       id: json['_id']?.toString() ?? "",
       name: json['name']?.toString() ?? "",
@@ -32,6 +39,7 @@ class HospitalCity {
       radiusKm: (json['radius_km'] as num?)?.toDouble() ?? (radiusM / 1000.0),
       enabled: json['enabled'] == true,
       lastFetched: lastFetched,
+      maxPerCategory: cap,
     );
   }
 
@@ -41,6 +49,7 @@ class HospitalCity {
         'lat': lat,
         'lng': lng,
         'radius_km': radiusKm,
+        'max_per_category': maxPerCategory,
         'enabled': enabled,
       };
 
@@ -52,5 +61,5 @@ class HospitalCity {
   }
 
   @override
-  String toString() => 'HospitalCity(name: $name, lat: $lat, lng: $lng, radiusKm: $radiusKm, enabled: $enabled)';
+  String toString() => 'HospitalCity(name: $name, lat: $lat, lng: $lng, radiusKm: $radiusKm, maxPerCategory: $maxPerCategory, enabled: $enabled)';
 }

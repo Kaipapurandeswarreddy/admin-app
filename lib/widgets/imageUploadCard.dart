@@ -8,10 +8,18 @@ import 'package:image_picker/image_picker.dart';
 import 'landscapeZoomableImage.dart';
 
 class ImageUploadCard extends StatefulWidget {
-  const ImageUploadCard({super.key, required this.title, this.image, required this.onImageUpdate, this.hint});
+  const ImageUploadCard({
+    super.key,
+    required this.title,
+    this.image,
+    this.imageUrl,
+    required this.onImageUpdate,
+    this.hint,
+  });
 
   final String title;
   final Uint8List? image;
+  final String? imageUrl;
   final String? hint;
   final Function(Uint8List bytes) onImageUpdate;
 
@@ -23,16 +31,30 @@ class _ImageUploadCardState extends State<ImageUploadCard> {
   bool isExpanded = false;
   bool isImageSelected = false;
   Uint8List? image;
+  String? imageUrl;
 
   @override
   void initState() {
     super.initState();
-    setState(() {
-      image = widget.image;
-      if (image != null) {
-        isImageSelected = true;
-      }
-    });
+    image = widget.image;
+    imageUrl = widget.imageUrl;
+    if ((image != null && image!.isNotEmpty) || (imageUrl != null && imageUrl!.isNotEmpty)) {
+      isImageSelected = true;
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant ImageUploadCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.image != widget.image || oldWidget.imageUrl != widget.imageUrl) {
+      setState(() {
+        image = widget.image;
+        imageUrl = widget.imageUrl;
+        if ((image != null && image!.isNotEmpty) || (imageUrl != null && imageUrl!.isNotEmpty)) {
+          isImageSelected = true;
+        }
+      });
+    }
   }
 
   @override
@@ -67,6 +89,7 @@ class _ImageUploadCardState extends State<ImageUploadCard> {
                               isExpanded = false;
                               isImageSelected = false;
                               image = null;
+                              imageUrl = null;
                             }),
                             icon: Icon(Icons.delete_outline, color: Colors.red),
                           ),
@@ -101,6 +124,7 @@ class _ImageUploadCardState extends State<ImageUploadCard> {
                                 widget.onImageUpdate(bytes);
                                 setState(() {
                                   image = bytes;
+                                  imageUrl = null;
                                   isImageSelected = true;
                                 });
                               }
@@ -116,6 +140,7 @@ class _ImageUploadCardState extends State<ImageUploadCard> {
                                 widget.onImageUpdate(bytes);
                                 setState(() {
                                   image = bytes;
+                                  imageUrl = null;
                                   isImageSelected = true;
                                 });
                               }
@@ -131,7 +156,9 @@ class _ImageUploadCardState extends State<ImageUploadCard> {
                 child: SizedBox(
                   height: isExpanded ? 700.h : 0,
                   child: Center(
-                    child: image != null ? LandscapeZoomableImage(data: image!, height: 600.h) : SizedBox(),
+                    child: (image != null && image!.isNotEmpty) || (imageUrl != null && imageUrl!.isNotEmpty)
+                        ? LandscapeZoomableImage(data: image, imageUrl: imageUrl, height: 600.h)
+                        : SizedBox(),
                   ),
                 ),
               ),

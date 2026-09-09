@@ -15,7 +15,8 @@ class Hospital {
       required this.services,
       required this.alwaysOpen,
       this.hospitalType = '',
-      this.category = 'non_emergency'});
+      this.category = 'non_emergency',
+      this.source = 'admin'});
 
   final String id;
   final LocalizedString name;
@@ -27,8 +28,10 @@ class Hospital {
   final List<String> services;
   final String hospitalType;
   final String category;
+  final String source;
 
   bool get isEmergency => category == 'emergency';
+  bool get isSeeded => source == 'google';
 
   static Future<void> fetchAndStore() async {
     try {
@@ -69,6 +72,7 @@ class Hospital {
         services: List<String>.from(json['services']),
         hospitalType: json['hospital_type'] ?? '',
         category: json['category'] ?? 'non_emergency',
+        source: json['source'] ?? 'admin',
       );
 
   Map<String, dynamic> toJSON() => {
@@ -82,6 +86,7 @@ class Hospital {
         'services': services,
         'hospital_type': hospitalType,
         'category': category,
+        'source': source,
       };
 
   @override
