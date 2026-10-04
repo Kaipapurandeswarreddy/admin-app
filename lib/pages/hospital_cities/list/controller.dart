@@ -35,20 +35,60 @@ class HospitalCityListController extends GetxController {
   Future<void> handleSyncCity(HospitalCity city) async {
     try {
       Get.context!.loaderOverlay.show();
-      final response = await httpPostRequest(
+      await httpPostRequest(
         route: "/api/v2/admin/hospital/city/sync",
         body: {"id": city.id},
       );
-      Fluttertoast.showToast(msg: "Synced ${city.name}: ${response?['changed'] ?? 0} hospitals");
-      await loadCities();
+      Get.context!.loaderOverlay.hide();
+      Fluttertoast.showToast(msg: "Sync started for ${city.name} — polling for completion");
+      await _pollSyncStatus(city);
     } on HTTPException catch (e) {
+      Get.context!.loaderOverlay.hide();
+      // 409 means a sync is already running — just poll for its result.
+      if (e.detail.toLowerCase().contains("already running")) {
+        Fluttertoast.showToast(msg: "Sync already running — polling for completion");
+        await _pollSyncStatus(city);
+        return;
+      }
       Fluttertoast.showToast(msg: e.detail);
     } catch (e) {
+      Get.context!.loaderOverlay.hide();
       safePrint(e);
       Fluttertoast.showToast(msg: "Unexpected error occurred, please try again!");
-    } finally {
-      Get.context!.loaderOverlay.hide();
     }
+  }
+
+  // Seeding takes minutes (Google pagination + per-row writes), far beyond
+  // the 15s HTTP timeout — the server runs it in the background, so poll the
+  // status endpoint instead of waiting on one request.
+  Future<void> _pollSyncStatus(HospitalCity city) async {
+    const maxPolls = 200; // 200 x 3s ~= 10 min (server job cap)
+    for (var i = 0; i < maxPolls; i++) {
+      await Future.delayed(const Duration(seconds: 3));
+      try {
+        final res = await httpPostRequest(
+          route: "/api/v2/admin/hospital/city/sync/status",
+          body: {},
+        );
+        final running = res?['running'] == true;
+        if (!running) {
+          final err = res?['error']?.toString() ?? "";
+          if (err.isNotEmpty) {
+            Fluttertoast.showToast(msg: "Sync failed: $err");
+          } else {
+            Fluttertoast.showToast(msg: "Synced ${city.name}: ${res?['changed'] ?? 0} hospitals");
+          }
+          await loadCities();
+          return;
+        }
+      } on HTTPException catch (e) {
+        safePrint(e);
+      } catch (e) {
+        safePrint(e);
+      }
+    }
+    Fluttertoast.showToast(msg: "Sync still running — check Last synced later");
+    await loadCities();
   }
 
   Future<void> handleDelete(HospitalCity city) async {

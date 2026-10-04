@@ -2,7 +2,11 @@ import 'dart:convert';
 
 import 'package:admin/pages/auth/login/page.dart';
 import 'package:admin/pages/home/page.dart';
+import 'package:admin/pages/hospital_md/pending/controller.dart';
+import 'package:admin/pages/hospital_md/pending/page.dart';
+import 'package:admin/utils/utils.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -11,6 +15,7 @@ import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:get/get.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'firebase_options.dart';
 import 'theme.dart';
@@ -63,16 +68,30 @@ void main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+  // Stopped-vehicle emergency overlay: foreground pushes render as a blocking
+  // dialog (background/killed apps surface the server-sent tray notification).
+  FirebaseMessaging.onMessage.listen(handleStoppedEmergencyMessage);
   final loggedIn = await checkLogIn();
   final role = await getStoredRole();
-  SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]).then((value) => runApp(MyApp(loggedIn: loggedIn, role: role)));
+  // Cold-start resume for in-review MD applications: signup issues no tokens,
+  // so without this a killed app always falls back to Login. The pending
+  // screen re-checks live status on init (approved → auto-routes to login).
+  String? pendingMobile;
+  if (!loggedIn) {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getString(pendingMDMobileKey);
+      if (saved != null && saved.isNotEmpty) pendingMobile = saved;
+    } catch (_) {}
+  }
+  SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]).then((value) => runApp(MyApp(loggedIn: loggedIn, role: role, pendingMobile: pendingMobile)));
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key, required this.loggedIn, this.role});
+class MyApp extends StatelessWidget {  const MyApp({super.key, required this.loggedIn, this.role, this.pendingMobile});
 
   final bool loggedIn;
   final String? role;
+  final String? pendingMobile;
 
   // This widget is the root of your application.
   @override
@@ -98,9 +117,66 @@ class MyApp extends StatelessWidget {
           title: 'Flutter Demo',
           theme: themeData,
           // home: AmbulanceAddScreen(),
-          home: loggedIn ? HomePage() : LoginScreen(),
+          home: loggedIn
+              ? HomePage()
+              : (pendingMobile != null ? HospitalMDPendingScreen(mobile: pendingMobile!) : LoginScreen()),
         ),
       ),
     );
+  }
+}
+
+/// Foreground handler for the stopped-vehicle emergency push: blocking
+/// overlay dialog with everything the admin needs to act — who, in what,
+/// which trip, where — plus one-tap call to the driver.
+Future<void> handleStoppedEmergencyMessage(RemoteMessage message) async {
+  try {
+    if (message.data["type"] != "STOPPED_EMERGENCY") return;
+    final d = message.data;
+    final driverLine = [d["driver_name"], d["driver_mobile"]].where((s) => s != null && s.toString().isNotEmpty).join(' • ');
+    final amb = (d["amb_type_name"] ?? '').toString();
+    final mins = (d["stopped_minutes"] ?? '?').toString();
+    final ref = (d["ride_ref"] ?? '').toString();
+    final mobile = (d["driver_mobile"] ?? '').toString();
+    await Get.dialog(
+      AlertDialog(
+        title: const Text('Stopped vehicle emergency'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (amb.isNotEmpty) Text(amb, style: const TextStyle(fontWeight: FontWeight.bold)),
+              if (driverLine.isNotEmpty) Text(driverLine),
+              Text('Stopped $mins min • Trip #$ref'),
+              Text('Lat ${d["lat"] ?? '-'}, Lng ${d["lng"] ?? '-'}', style: const TextStyle(color: Colors.grey, fontSize: 12)),
+            ],
+          ),
+        ),
+        actions: [
+          if (mobile.isNotEmpty)
+            TextButton(
+              onPressed: () async {
+                try {
+                  final uri = Uri.parse('tel:$mobile');
+                  if (await canLaunchUrl(uri)) await launchUrl(uri);
+                } catch (_) {}
+              },
+              child: const Text('CALL DRIVER'),
+            ),
+          TextButton(
+            onPressed: () {
+              try {
+                Get.back();
+              } catch (_) {}
+            },
+            child: const Text('DISMISS'),
+          ),
+        ],
+      ),
+      barrierDismissible: false,
+    );
+  } catch (e) {
+    safePrint(e);
   }
 }

@@ -1,4 +1,5 @@
 import 'package:admin/pages/home/page.dart';
+import 'package:admin/pages/hospital_md/pending/controller.dart';
 import 'package:admin/utils/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -24,6 +25,7 @@ class HospitalMDPasswordLoginController extends GetxController {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString("access_token", res["access_token"]);
       await prefs.setString("refresh_token", res["refresh_token"]);
+      await clearPendingMDMobile();
       Get.offAll(() => HomePage());
     } on HTTPException catch (e) {
       Fluttertoast.showToast(msg: e.detail);

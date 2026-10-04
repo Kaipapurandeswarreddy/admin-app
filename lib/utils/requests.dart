@@ -11,7 +11,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 const String apiKey = "fnw4ua8bdueu5vckkhg56jaq8xy9m8";
-const String domain = "https://go-backend-viu3.onrender.com";
+const String domain = "https://ambigo-server-559193701066.asia-south1.run.app";
 const int maxRetries = 3;
 
 String? _jwtPayload(String token) {

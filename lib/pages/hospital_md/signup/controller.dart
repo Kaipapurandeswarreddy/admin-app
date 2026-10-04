@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:admin/pages/hospital_md/pending/controller.dart';
 import 'package:admin/pages/hospital_md/pending/page.dart';
 import 'package:admin/utils/utils.dart';
 import 'package:flutter/material.dart';
@@ -7,6 +8,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:location/location.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 final nameRegEx = RegExp(r"\b([a-zA-Z. ']+ *)+");
 final emailRegex = RegExp(r"^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$");
@@ -86,6 +88,14 @@ class HospitalMDSignupController extends GetxController {
       );
       final submittedMobile = mdNumberController.text.trim();
       Fluttertoast.showToast(msg: "Signup submitted for verification");
+      // Persist for cold-start resume: no tokens are issued pre-approval, so
+      // without this the pending screen is lost when the app process dies.
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(pendingMDMobileKey, submittedMobile);
+      } catch (e) {
+        safePrint(e);
+      }
       Get.off(() => HospitalMDPendingScreen(mobile: submittedMobile));
     } on HTTPException catch (e) {
       Fluttertoast.showToast(msg: e.detail);

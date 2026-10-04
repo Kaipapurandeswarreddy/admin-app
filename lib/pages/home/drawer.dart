@@ -7,6 +7,7 @@ import 'package:admin/pages/driver/unverified/list/page.dart';
 import 'package:admin/pages/driver/unverified/listAll.dart';
 import 'package:admin/pages/driver/verified/list/page.dart';
 import 'package:admin/pages/feedback/list/page.dart';
+import 'package:admin/pages/hospital/ambulances/list/page.dart';
 import 'package:admin/pages/hospital/analytics/page.dart';
 import 'package:admin/pages/hospital/dashboard/page.dart';
 import 'package:admin/pages/hospital/profile/page.dart';
@@ -15,6 +16,7 @@ import 'package:admin/pages/hospital/rides/page.dart';
 import 'package:admin/pages/hospital_cities/list/page.dart';
 import 'package:admin/pages/hospital_mds/list/page.dart';
 import 'package:admin/pages/hospital_pending/list/page.dart';
+import 'package:admin/pages/pricing_regions/list/page.dart';
 import 'package:admin/pages/hospitals/list/page.dart';
 import 'package:admin/pages/referral_config/page.dart';
 import 'package:admin/pages/rides/list/page.dart';
@@ -68,6 +70,16 @@ class CustomDrawer extends StatelessWidget {
                   child: Text("Receptionists".tr, overflow: TextOverflow.ellipsis, style: context.textTheme.titleMedium!.copyWith(color: context.theme.colorScheme.primary)),
                 ),
                 onTap: () => Get.to(() => HospitalReceptionistListScreen()),
+              ),
+              ListTile(
+                tileColor: context.theme.colorScheme.surface,
+                iconColor: context.theme.colorScheme.primary,
+                leading: Icon(Icons.local_shipping),
+                title: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 20.w),
+                  child: Text("Ambulances".tr, overflow: TextOverflow.ellipsis, style: context.textTheme.titleMedium!.copyWith(color: context.theme.colorScheme.primary)),
+                ),
+                onTap: () => Get.to(() => MDAmbulanceListScreen()),
               ),
               ListTile(
                 tileColor: context.theme.colorScheme.surface,
@@ -245,6 +257,22 @@ class CustomDrawer extends StatelessWidget {
               ),
             ),
             onTap: () => Get.to(() => AmbulanceListScreen()),
+          ),
+          ListTile(
+            tileColor: context.theme.colorScheme.surface,
+            iconColor: context.theme.colorScheme.primary,
+            leading: Icon(Icons.map),
+            title: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20.w),
+              child: Text(
+                "Pricing Regions".tr,
+                overflow: TextOverflow.ellipsis,
+                style: context.textTheme.titleMedium!.copyWith(
+                  color: context.theme.colorScheme.primary,
+                ),
+              ),
+            ),
+            onTap: () => Get.to(() => PricingRegionListScreen()),
           ),
           Obx(() => ExpansionTile(
                 initiallyExpanded: controller.unvrfDriverUpdates.value,

@@ -13,8 +13,12 @@ public class MyFirebaseMessagingService extends FlutterFirebaseMessagingService 
         // Always call super to let the Flutter Dart side receive the message
         super.onMessageReceived(remoteMessage);
         
-        // If it contains emergency alert details, show the overlay alert
-        if (remoteMessage.getData().containsKey("emergency_alert")) {
+        // Stopped-vehicle emergency (5-min escalation) or legacy emergency
+        // alert: show the system overlay alert even if the app is in
+        // background or killed. High-priority FCM grants the background-start
+        // exemption the overlay service needs.
+        String type = remoteMessage.getData().get("type");
+        if ("STOPPED_EMERGENCY".equals(type) || remoteMessage.getData().containsKey("emergency_alert")) {
             showEmergencyAlert(remoteMessage);
         }
     }

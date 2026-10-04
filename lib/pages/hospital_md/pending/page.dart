@@ -116,13 +116,19 @@ class HospitalMDPendingScreen extends StatelessWidget {
                 ),
               if (approved)
                 ElevatedButton(
-                  onPressed: () => Get.offAll(() => LoginScreen()),
+                  onPressed: () async {
+                    await clearPendingMDMobile();
+                    Get.offAll(() => LoginScreen());
+                  },
                   style: ElevatedButton.styleFrom(backgroundColor: Colors.green, foregroundColor: Colors.white, padding: EdgeInsets.symmetric(vertical: 28.h)),
                   child: Text("Go to Login".tr),
                 ),
               if (rejected)
                 ElevatedButton(
-                  onPressed: () => Get.offAll(() => HospitalMDSignupScreen()),
+                  onPressed: () async {
+                    await clearPendingMDMobile();
+                    Get.offAll(() => HospitalMDSignupScreen());
+                  },
                   style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white, padding: EdgeInsets.symmetric(vertical: 28.h)),
                   child: Text("Re-apply".tr),
                 ),

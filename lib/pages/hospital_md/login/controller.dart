@@ -1,4 +1,5 @@
 import 'package:admin/pages/home/page.dart';
+import 'package:admin/pages/hospital_md/pending/controller.dart';
 import 'package:admin/pages/hospital_md/setup_password/page.dart';
 import 'package:admin/utils/utils.dart';
 import 'package:flutter/material.dart';
@@ -50,6 +51,7 @@ class HospitalMDLoginController extends GetxController {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString("access_token", res["access_token"]);
       await prefs.setString("refresh_token", res["refresh_token"]);
+      await clearPendingMDMobile();
       if (res["needsPasswordSetup"] == true) {
         Get.offAll(() => HospitalMDSetupPasswordScreen());
       } else {

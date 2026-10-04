@@ -74,9 +74,23 @@ public class EmergencyAlertOverlayService extends Service {
 
         TextView driverNameText = overlayView.findViewById(R.id.driver_name_text);
         TextView driverMobileText = overlayView.findViewById(R.id.driver_mobile_text);
+        TextView alertDetailText = overlayView.findViewById(R.id.alert_detail_text);
 
         if (intent.hasExtra("driver_name")) driverNameText.setText("Driver: " + intent.getStringExtra("driver_name"));
         if (intent.hasExtra("driver_mobile")) driverMobileText.setText("Phone: " + intent.getStringExtra("driver_mobile"));
+
+        // "BLS Ambulance • stopped 5 min • trip #3F2A29" — skip blanks.
+        StringBuilder detail = new StringBuilder();
+        if (intent.hasExtra("amb_type_name")) detail.append(intent.getStringExtra("amb_type_name"));
+        if (intent.hasExtra("stopped_minutes")) {
+            if (detail.length() > 0) detail.append(" • ");
+            detail.append("stopped ").append(intent.getStringExtra("stopped_minutes")).append(" min");
+        }
+        if (intent.hasExtra("ride_ref")) {
+            if (detail.length() > 0) detail.append(" • ");
+            detail.append("trip #").append(intent.getStringExtra("ride_ref"));
+        }
+        if (detail.length() > 0 && alertDetailText != null) alertDetailText.setText(detail.toString());
 
         Button btnAcknowledge = overlayView.findViewById(R.id.btn_acknowledge);
         

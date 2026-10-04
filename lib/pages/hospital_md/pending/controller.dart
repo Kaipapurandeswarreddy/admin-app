@@ -3,6 +3,21 @@ import 'package:admin/pages/auth/login/page.dart';
 import 'package:admin/utils/utils.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Phone-local flag binding a logged-out device to its in-review MD
+/// application. Set at signup, cleared once the loop is exited
+/// (approved → login, re-apply, or any successful MD login).
+const pendingMDMobileKey = "pending_md_mobile";
+
+Future<void> clearPendingMDMobile() async {
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(pendingMDMobileKey);
+  } catch (e) {
+    safePrint(e);
+  }
+}
 
 class HospitalMDPendingController extends GetxController {
   HospitalMDPendingController(this.mobile);
@@ -45,6 +60,7 @@ class HospitalMDPendingController extends GetxController {
         _hasAutoNavigated = true;
         if (showToast) Fluttertoast.showToast(msg: "Hospital approved! Redirecting to login...");
         _pollTimer?.cancel();
+        await clearPendingMDMobile();
         Future.delayed(const Duration(seconds: 2), () {
           if (Get.isRegistered<HospitalMDPendingController>()) {
             Get.offAll(() => LoginScreen());
