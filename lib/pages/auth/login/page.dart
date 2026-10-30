@@ -1,19 +1,18 @@
+import 'package:admin/pages/auth/admin_login/page.dart';
 import 'package:admin/pages/hospital_md/login/page.dart';
 import 'package:admin/pages/hospital_md/signup/page.dart';
+import 'package:admin/widgets/legalFooter.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:url_launcher/url_launcher.dart';
-
-import 'controller.dart';
 
 class LoginScreen extends StatelessWidget {
   LoginScreen({super.key});
 
-  final controller = Get.put(LoginController());
-
   @override
   Widget build(BuildContext context) {
+    final primary = context.theme.colorScheme.primary;
+
     return PopScope(
       canPop: false,
       child: Scaffold(
@@ -22,135 +21,111 @@ class LoginScreen extends StatelessWidget {
             width: 1.sw,
             height: 1.sh,
             color: Colors.white,
-            child: Stack(
-              children: [
-                // CustomPaint(
-                //   size: MediaQuery.of(context).size,
-                //   painter: BackgroundPaint(),
-                // ),
-                Padding(
-                  padding: EdgeInsets.all(100.w),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+            child: Padding(
+              padding: EdgeInsets.all(100.w),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(height: 150.h),
+                  Center(
+                    child: Image.asset(
+                      "assets/ambigo/logo_orange.jpg",
+                      height: 500.h,
+                    ),
+                  ),
+                  Spacer(),
+                  Text(
+                    "choose_continue".tr,
+                    textAlign: TextAlign.center,
+                    style: context.textTheme.labelMedium!.copyWith(
+                      color: Color(0xFF6B7280),
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  SizedBox(height: 50.h),
+                  ElevatedButton(
+                    onPressed: () => Get.to(() => HospitalMDLoginScreen()),
+                    style: context.theme.elevatedButtonTheme.style,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.local_hospital, size: 50.sp),
+                        SizedBox(width: 30.w),
+                        Text("Hospital MD Login".tr),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: 40.h),
+                  OutlinedButton(
+                    onPressed: () => Get.to(() => HospitalMDSignupScreen()),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: primary,
+                      backgroundColor: Colors.white,
+                      side: BorderSide(color: primary, width: 2),
+                      padding: EdgeInsets.symmetric(vertical: 35.h, horizontal: 100.w),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30.r)),
+                      textStyle: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 45.sp,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.person_add_alt_1, size: 50.sp),
+                        SizedBox(width: 30.w),
+                        Text("Hospital MD Signup".tr),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: 40.h),
+                  Row(
                     children: [
-                      SizedBox(height: 150.h),
-                      Center(
-                        child: Image.asset(
-                          "assets/ambigo/logo_orange.jpg",
-                          height: 500.h,
+                      Expanded(child: Divider(color: Color(0xFFE5E7EB), thickness: 1)),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 30.w),
+                        child: Text(
+                          "or".tr,
+                          style: context.textTheme.labelMedium!.copyWith(
+                            color: Color(0xFF6B7280),
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ),
-                      SizedBox(height: 200.h),
-                      TextField(
-                        controller: controller.mobileController,
-                        keyboardType: TextInputType.phone,
-                        style: context.textTheme.titleMedium,
-                        decoration: InputDecoration(
-                          border: OutlineInputBorder(
-                            borderSide: BorderSide.none,
-                            gapPadding: 0,
-                            borderRadius: BorderRadius.circular(30.r),
-                          ),
-                          filled: true,
-                          fillColor: Color(0x6BE7E7E7),
-                          prefixIcon: Icon(Icons.phone_iphone),
-                          prefixIconConstraints: BoxConstraints(
-                            minWidth: 200.w,
-                          ),
-                          prefixIconColor: Colors.black54,
-                          labelText: "Enter Mobile Number",
-                          labelStyle: context.textTheme.labelMedium,
-                        ),
-                      ),
-                      SizedBox(height: 200.h),
-                      ElevatedButton(
-                        onPressed: controller.handleLogin,
-                        style: context.theme.elevatedButtonTheme.style,
-                        child: Row(
-                          children: [
-                            Spacer(),
-                            Text("get_otp".tr),
-                            SizedBox(width: 40.w),
-                            Icon(Icons.mail),
-                            Spacer(),
-                          ],
-                        ),
-                      ),
-                      SizedBox(height: 60.h),
-                      OutlinedButton(
-                        onPressed: () => Get.to(() => HospitalMDLoginScreen()),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: context.theme.colorScheme.primary,
-                          side: BorderSide(color: context.theme.colorScheme.primary),
-                          padding: EdgeInsets.symmetric(vertical: 35.h),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30.r)),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.local_hospital, size: 45.sp),
-                            SizedBox(width: 20.w),
-                            Text("Hospital MD Login".tr, style: context.textTheme.titleMedium),
-                          ],
-                        ),
-                      ),
-                      SizedBox(height: 30.h),
-                      TextButton(
-                        onPressed: () => Get.to(() => HospitalMDSignupScreen()),
-                        child: Text("Hospital MD Signup".tr, style: context.textTheme.titleMedium!.copyWith(color: context.theme.colorScheme.primary)),
-                      ),
-                      Spacer(),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          TextButton(
-                            onPressed: () async {
-                              await launchUrl(Uri.parse("https://ambigo.in/privacy-policy"));
-                            },
-                            child: Text("privacy_policy".tr, style: context.textTheme.labelMedium),
-                          ),
-                          Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 20.w),
-                            child: Text("empty_key".tr, style: context.textTheme.labelMedium),
-                          ),
-                          TextButton(
-                            onPressed: () async {
-                              await launchUrl(Uri.parse("https://ambigo.in/terms-conditions"));
-                            },
-                            child: Text("terms_conditions".tr, style: context.textTheme.labelMedium),
-                          ),
-                        ],
-                      ),
+                      Expanded(child: Divider(color: Color(0xFFE5E7EB), thickness: 1)),
                     ],
                   ),
-                ),
-              ],
+                  SizedBox(height: 40.h),
+                  ElevatedButton(
+                    onPressed: () => Get.to(() => AdminLoginScreen()),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Color(0xFFF3F4F6),
+                      foregroundColor: Colors.black87,
+                      elevation: 0,
+                      padding: EdgeInsets.symmetric(vertical: 40.h, horizontal: 100.w),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30.r)),
+                      textStyle: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 45.sp,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.gpp_good, size: 50.sp),
+                        SizedBox(width: 30.w),
+                        Text("admin_login".tr),
+                      ],
+                    ),
+                  ),
+                  Spacer(),
+                  LegalFooter(),
+                ],
+              ),
             ),
           ),
         ),
       ),
     );
-  }
-}
-
-class BackgroundPaint extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    // Use the canvas to draw something
-    var paint = Paint();
-    paint.color = Color(0xA9FF520D);
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset.zero,
-        width: (size.width * 2.2),
-        height: size.height * 1.3,
-      ),
-      paint,
-    );
-  }
-
-  @override
-  bool shouldRepaint(CustomPainter oldDelegate) {
-    return false;
   }
 }

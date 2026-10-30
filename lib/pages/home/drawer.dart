@@ -17,6 +17,7 @@ import 'package:admin/pages/hospital_cities/list/page.dart';
 import 'package:admin/pages/hospital_mds/list/page.dart';
 import 'package:admin/pages/hospital_pending/list/page.dart';
 import 'package:admin/pages/pricing_regions/list/page.dart';
+import 'package:admin/pages/surcharge_settings/page.dart';
 import 'package:admin/pages/hospitals/list/page.dart';
 import 'package:admin/pages/referral_config/page.dart';
 import 'package:admin/pages/rides/list/page.dart';
@@ -273,6 +274,22 @@ class CustomDrawer extends StatelessWidget {
               ),
             ),
             onTap: () => Get.to(() => PricingRegionListScreen()),
+          ),
+          ListTile(
+            tileColor: context.theme.colorScheme.surface,
+            iconColor: context.theme.colorScheme.primary,
+            leading: Icon(Icons.percent),
+            title: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20.w),
+              child: Text(
+                "Surcharges".tr,
+                overflow: TextOverflow.ellipsis,
+                style: context.textTheme.titleMedium!.copyWith(
+                  color: context.theme.colorScheme.primary,
+                ),
+              ),
+            ),
+            onTap: () => Get.to(() => SurchargeSettingsScreen()),
           ),
           Obx(() => ExpansionTile(
                 initiallyExpanded: controller.unvrfDriverUpdates.value,

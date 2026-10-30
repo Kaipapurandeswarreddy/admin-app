@@ -2,11 +2,13 @@ import 'dart:convert';
 
 import 'package:admin/models/ambulance_types.dart';
 import 'package:admin/models/verified_driver.dart';
+import 'package:admin/utils/requests.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:get/get.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'controller.dart';
 
@@ -85,7 +87,10 @@ class VerifiedDriverListScreen extends StatelessWidget {
                   ),
                 );
               }
-              return SizedBox();
+              return Padding(
+                padding: EdgeInsets.symmetric(vertical: 100.h),
+                child: const Center(child: CircularProgressIndicator()),
+              );
             },
           ),
         ),
@@ -108,6 +113,72 @@ class VerifiedDriverTile extends StatelessWidget {
     final data = await placemarkFromCoordinates(driver.location!.latitude, driver.location!.longitude);
     if (data.isNotEmpty) return data[0].locality ?? "----";
     return "----";
+  }
+
+  Future<String> _resolvePhotoUrl(String photoUrl) async {
+    if (photoUrl.isEmpty) return "";
+    String url = photoUrl;
+    if (url.contains("storage.googleapis.com/ambigo-driver-docs/")) {
+      final idx = url.indexOf("ambigo-driver-docs/");
+      final objectPath = url.substring(idx + "ambigo-driver-docs/".length);
+      url = "$domain/api/v2/media/view?path=$objectPath";
+    }
+    if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("/")) {
+      if (url.startsWith("/")) {
+        url = "$domain$url";
+      }
+      if (url.contains("/api/v2/media/view")) {
+        if (!url.contains("api_key=")) {
+          url += (url.contains("?") ? "&" : "?") + "api_key=$apiKey";
+        }
+        if (!url.contains("token=")) {
+          final prefs = await SharedPreferences.getInstance();
+          final token = prefs.getString("access_token");
+          if (token != null && token.isNotEmpty) {
+            url += "&token=${Uri.encodeComponent(token)}";
+          }
+        }
+      }
+      return url;
+    }
+    return photoUrl;
+  }
+
+  Widget _buildDriverAvatar(String photoUrl) {
+    if (photoUrl.isEmpty) {
+      return CircleAvatar(
+        radius: 100.h,
+        child: const Icon(Icons.person),
+      );
+    }
+
+    // Base64 string fallback
+    if (!photoUrl.startsWith("http") && !photoUrl.startsWith("/") && !photoUrl.contains("storage.googleapis.com")) {
+      try {
+        return CircleAvatar(
+          radius: 100.h,
+          backgroundImage: MemoryImage(base64Decode(photoUrl)),
+        );
+      } catch (_) {}
+    }
+
+    return FutureBuilder<String>(
+      future: _resolvePhotoUrl(photoUrl),
+      builder: (context, snapshot) {
+        if (snapshot.hasData && snapshot.data!.isNotEmpty) {
+          return CircleAvatar(
+            radius: 100.h,
+            backgroundImage: NetworkImage(snapshot.data!),
+            backgroundColor: Colors.grey.shade200,
+          );
+        }
+        return CircleAvatar(
+          radius: 100.h,
+          backgroundColor: Colors.grey.shade200,
+          child: const Icon(Icons.person),
+        );
+      },
+    );
   }
 
   @override
@@ -152,10 +223,7 @@ class VerifiedDriverTile extends StatelessWidget {
         ),
         child: Row(
           children: [
-            CircleAvatar(
-              radius: 100.h,
-              backgroundImage: MemoryImage(base64Decode(driver.photo)),
-            ),
+            _buildDriverAvatar(driver.photo),
             SizedBox(width: 100.w),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,

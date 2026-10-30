@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:admin/utils/requests.dart';
@@ -18,6 +19,7 @@ class LandscapeZoomableImage extends StatefulWidget {
 class _LandscapeZoomableImageState extends State<LandscapeZoomableImage> {
   double rotationTurns = 0;
   String? resolvedUrl;
+  Uint8List? decodedBytes;
 
   @override
   void initState() {
@@ -28,14 +30,47 @@ class _LandscapeZoomableImageState extends State<LandscapeZoomableImage> {
   @override
   void didUpdateWidget(covariant LandscapeZoomableImage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.imageUrl != widget.imageUrl) {
+    if (oldWidget.imageUrl != widget.imageUrl || oldWidget.data != widget.data) {
       _prepareUrl();
     }
   }
 
   Future<void> _prepareUrl() async {
     if (widget.imageUrl != null && widget.imageUrl!.isNotEmpty) {
-      String url = widget.imageUrl!;
+      String raw = widget.imageUrl!.trim();
+
+      // Handle Data URI or raw Base64 strings
+      if (raw.startsWith("data:image")) {
+        try {
+          final idx = raw.indexOf(",");
+          if (idx != -1) {
+            final bytes = base64Decode(raw.substring(idx + 1).replaceAll(RegExp(r'\s+'), ''));
+            if (mounted) {
+              setState(() {
+                decodedBytes = bytes;
+                resolvedUrl = null;
+              });
+              return;
+            }
+          }
+        } catch (_) {}
+      }
+
+      // Check if raw string is Base64 (doesn't contain path slashes or http prefix)
+      if (!raw.contains("/") && !raw.contains("\\") && !raw.startsWith("http")) {
+        try {
+          final bytes = base64Decode(raw.replaceAll(RegExp(r'\s+'), ''));
+          if (mounted) {
+            setState(() {
+              decodedBytes = bytes;
+              resolvedUrl = null;
+            });
+            return;
+          }
+        } catch (_) {}
+      }
+
+      String url = raw;
       if (url.contains("storage.googleapis.com/ambigo-driver-docs/")) {
         final idx = url.indexOf("ambigo-driver-docs/");
         final objectPath = url.substring(idx + "ambigo-driver-docs/".length);
@@ -43,6 +78,7 @@ class _LandscapeZoomableImageState extends State<LandscapeZoomableImage> {
       } else if (!url.startsWith("http://") && !url.startsWith("https://")) {
         url = "$domain${url.startsWith('/') ? '' : '/'}$url";
       }
+
       if (url.contains("/api/v2/media/view")) {
         if (!url.contains("api_key=")) {
           url += (url.contains("?") ? "&" : "?") + "api_key=$apiKey";
@@ -55,9 +91,11 @@ class _LandscapeZoomableImageState extends State<LandscapeZoomableImage> {
           }
         }
       }
+
       if (mounted) {
         setState(() {
           resolvedUrl = url;
+          decodedBytes = null;
         });
       }
     }
@@ -66,27 +104,40 @@ class _LandscapeZoomableImageState extends State<LandscapeZoomableImage> {
   @override
   Widget build(BuildContext context) {
     Widget imageWidget;
-    if (resolvedUrl != null && (resolvedUrl!.startsWith("http://") || resolvedUrl!.startsWith("https://"))) {
+
+    if (decodedBytes != null) {
+      imageWidget = Image.memory(
+        decodedBytes!,
+        height: widget.height,
+        fit: BoxFit.contain,
+      );
+    } else if (resolvedUrl != null && (resolvedUrl!.startsWith("http://") || resolvedUrl!.startsWith("https://"))) {
       imageWidget = Image.network(
         resolvedUrl!,
         height: widget.height,
         fit: BoxFit.contain,
-        errorBuilder: (_, __, ___) => Icon(Icons.broken_image, size: 50, color: Colors.grey),
-      );
-    } else if (widget.imageUrl != null && (widget.imageUrl!.startsWith("http://") || widget.imageUrl!.startsWith("https://"))) {
-      imageWidget = Image.network(
-        widget.imageUrl!,
-        height: widget.height,
-        fit: BoxFit.contain,
-        errorBuilder: (_, __, ___) => Icon(Icons.broken_image, size: 50, color: Colors.grey),
+        loadingBuilder: (context, child, loadingProgress) {
+          if (loadingProgress == null) return child;
+          return Center(
+            child: CircularProgressIndicator(
+              value: loadingProgress.expectedTotalBytes != null
+                  ? loadingProgress.cumulativeBytesLoaded / loadingProgress.expectedTotalBytes!
+                  : null,
+            ),
+          );
+        },
+        errorBuilder: (_, __, ___) => const Icon(Icons.broken_image, size: 50, color: Colors.grey),
       );
     } else if (widget.data != null) {
       imageWidget = Image.memory(
         widget.data!,
         height: widget.height,
+        fit: BoxFit.contain,
       );
+    } else if (widget.imageUrl != null && widget.imageUrl!.isNotEmpty) {
+      imageWidget = const Center(child: CircularProgressIndicator());
     } else {
-      imageWidget = SizedBox();
+      imageWidget = const SizedBox();
     }
 
     return Stack(

@@ -2,10 +2,12 @@ import 'dart:convert';
 
 import 'package:admin/models/ambulance_types.dart';
 import 'package:admin/pages/ambulance/add/page.dart';
+import 'package:admin/utils/requests.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:get/get.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'controller.dart';
 
@@ -60,6 +62,71 @@ class AmbulanceTile extends StatelessWidget {
   final Function(AmbulanceType) handleDelete;
   final Function(AmbulanceType) handleEdit;
 
+  Future<String> _resolvePhotoUrl(String photoUrl) async {
+    if (photoUrl.isEmpty) return "";
+    String url = photoUrl;
+    if (url.contains("storage.googleapis.com/ambigo-driver-docs/")) {
+      final idx = url.indexOf("ambigo-driver-docs/");
+      final objectPath = url.substring(idx + "ambigo-driver-docs/".length);
+      url = "$domain/api/v2/media/view?path=$objectPath";
+    }
+    if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("/")) {
+      if (url.startsWith("/")) {
+        url = "$domain$url";
+      }
+      if (url.contains("/api/v2/media/view")) {
+        if (!url.contains("api_key=")) {
+          url += (url.contains("?") ? "&" : "?") + "api_key=$apiKey";
+        }
+        if (!url.contains("token=")) {
+          final prefs = await SharedPreferences.getInstance();
+          final token = prefs.getString("access_token");
+          if (token != null && token.isNotEmpty) {
+            url += "&token=${Uri.encodeComponent(token)}";
+          }
+        }
+      }
+      return url;
+    }
+    return photoUrl;
+  }
+
+  Widget _buildAmbulanceAvatar(String photoUrl) {
+    if (photoUrl.isEmpty) {
+      return CircleAvatar(
+        radius: 100.h,
+        child: const Icon(Icons.local_hospital),
+      );
+    }
+
+    if (!photoUrl.startsWith("http") && !photoUrl.startsWith("/") && !photoUrl.contains("storage.googleapis.com")) {
+      try {
+        return CircleAvatar(
+          radius: 100.h,
+          backgroundImage: MemoryImage(base64Decode(photoUrl)),
+        );
+      } catch (_) {}
+    }
+
+    return FutureBuilder<String>(
+      future: _resolvePhotoUrl(photoUrl),
+      builder: (context, snapshot) {
+        if (snapshot.hasData && snapshot.data!.isNotEmpty) {
+          return CircleAvatar(
+            radius: 100.h,
+            backgroundImage: NetworkImage(snapshot.data!),
+            backgroundColor: Colors.grey.shade200,
+          );
+        }
+        return CircleAvatar(
+          radius: 100.h,
+          backgroundColor: Colors.grey.shade200,
+          child: const Icon(Icons.local_hospital),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Slidable(
@@ -95,10 +162,7 @@ class AmbulanceTile extends StatelessWidget {
         ),
         child: Row(
           children: [
-            CircleAvatar(
-              radius: 100.h,
-              backgroundImage: MemoryImage(base64Decode(ambulance.photo)),
-            ),
+            _buildAmbulanceAvatar(ambulance.photo),
             SizedBox(width: 100.w),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,

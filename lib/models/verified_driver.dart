@@ -22,12 +22,12 @@ class VerifiedDriver {
   Location? location;
 
   static VerifiedDriver fromJSON(Map<String, dynamic> json) => VerifiedDriver(
-        id: json["_id"],
-        mobile: json["mobile"],
-        name: json["name"],
-        photo: json["photo"],
-        vehicleType: json["vehicle_type"],
-        vehicleRegistration: json["vehicle_registration"],
+        id: json["_id"] ?? json["id"] ?? "",
+        mobile: json["mobile"] ?? "",
+        name: json["name"] ?? "",
+        photo: json["photo"] ?? json["portrait_image"] ?? "",
+        vehicleType: json["vehicle_type"] ?? "",
+        vehicleRegistration: json["vehicle_registration"] ?? "",
         details: json["details"] != null ? DriverDetails.fromJSON(json["details"]) : null,
         location: json["location"] != null ? Location.fromJSON(json["location"]) : null,
       );

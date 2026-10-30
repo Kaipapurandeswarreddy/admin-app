@@ -33,12 +33,12 @@ class UnverifiedDriver {
   String? jwtToken;
 
   static UnverifiedDriver fromJSON(Map<String, dynamic> json) => UnverifiedDriver(
-        id: json["_id"],
-        mobile: json["mobile"],
-        name: json["name"],
-        underProgress: json["under_progress"],
+        id: json["_id"] ?? json["id"] ?? "",
+        mobile: json["mobile"] ?? "",
+        name: json["name"] ?? "",
+        underProgress: json["under_progress"] ?? false,
         errorMessage: json["error_message"],
-        portraitImage: json["portrait_image"],
+        portraitImage: json["portrait_image"] ?? json["photo"],
         poiImage: json["poi_image"],
         dlImage: json["dl_image"],
         rcImage: json["rc_image"],

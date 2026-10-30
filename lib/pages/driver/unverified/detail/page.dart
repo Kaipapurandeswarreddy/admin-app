@@ -11,21 +11,7 @@ import 'package:get/get.dart';
 
 import 'controller.dart';
 
-Uint8List? _getDocBytes(String? imageStr) {
-  if (imageStr == null || imageStr.isEmpty) return null;
-  if (imageStr.startsWith("http://") || imageStr.startsWith("https://")) return null;
-  try {
-    return base64Decode(imageStr);
-  } catch (_) {
-    return null;
-  }
-}
 
-String? _getDocUrl(String? imageStr) {
-  if (imageStr == null || imageStr.isEmpty) return null;
-  if (imageStr.startsWith("http://") || imageStr.startsWith("https://")) return imageStr;
-  return null;
-}
 
 class UnvrfDriverDetailsScreen extends StatelessWidget {
   UnvrfDriverDetailsScreen({super.key, required this.driver});
@@ -91,7 +77,7 @@ class UnvrfDriverDetailsScreen extends StatelessWidget {
               ),
               SizedBox(height: 15.h),
               if (driver.portraitImage != null && driver.portraitImage!.isNotEmpty)
-                LandscapeZoomableImage(data: _getDocBytes(driver.portraitImage), imageUrl: _getDocUrl(driver.portraitImage), height: 800.h),
+                LandscapeZoomableImage(imageUrl: driver.portraitImage, height: 800.h),
               SizedBox(height: 80.h),
               Text(
                 "Proof of Identity",
@@ -103,7 +89,7 @@ class UnvrfDriverDetailsScreen extends StatelessWidget {
               ),
               SizedBox(height: 15.h),
               if (driver.poiImage != null && driver.poiImage!.isNotEmpty)
-                LandscapeZoomableImage(data: _getDocBytes(driver.poiImage), imageUrl: _getDocUrl(driver.poiImage), height: 800.h),
+                LandscapeZoomableImage(imageUrl: driver.poiImage, height: 800.h),
               SizedBox(height: 80.h),
               Text(
                 "DL Image",
@@ -115,7 +101,7 @@ class UnvrfDriverDetailsScreen extends StatelessWidget {
               ),
               SizedBox(height: 15.h),
               if (driver.dlImage != null && driver.dlImage!.isNotEmpty)
-                LandscapeZoomableImage(data: _getDocBytes(driver.dlImage), imageUrl: _getDocUrl(driver.dlImage), height: 800.h),
+                LandscapeZoomableImage(imageUrl: driver.dlImage, height: 800.h),
               SizedBox(height: 15.h),
               CustomInputField(
                 controller: controller.dlController,
@@ -135,7 +121,7 @@ class UnvrfDriverDetailsScreen extends StatelessWidget {
               ),
               SizedBox(height: 15.h),
               if (driver.rcImage != null && driver.rcImage!.isNotEmpty)
-                LandscapeZoomableImage(data: _getDocBytes(driver.rcImage), imageUrl: _getDocUrl(driver.rcImage), height: 800.h),
+                LandscapeZoomableImage(imageUrl: driver.rcImage, height: 800.h),
               SizedBox(height: 15.h),
               CustomInputField(
                 controller: controller.rcController,
@@ -171,7 +157,7 @@ class UnvrfDriverDetailsScreen extends StatelessWidget {
               ),
               SizedBox(height: 15.h),
               if (driver.ambFront != null && driver.ambFront!.isNotEmpty)
-                LandscapeZoomableImage(data: _getDocBytes(driver.ambFront), imageUrl: _getDocUrl(driver.ambFront), height: 800.h),
+                LandscapeZoomableImage(imageUrl: driver.ambFront, height: 800.h),
               SizedBox(height: 80.h),
               Text(
                 "Ambulance Inside",
@@ -183,7 +169,7 @@ class UnvrfDriverDetailsScreen extends StatelessWidget {
               ),
               SizedBox(height: 15.h),
               if (driver.ambInside != null && driver.ambInside!.isNotEmpty)
-                LandscapeZoomableImage(data: _getDocBytes(driver.ambInside), imageUrl: _getDocUrl(driver.ambInside), height: 800.h),
+                LandscapeZoomableImage(imageUrl: driver.ambInside, height: 800.h),
               SizedBox(height: 100.h),
               ElevatedButton(
                 onPressed: () => controller.handleVerify(driver),
