@@ -1,0 +1,58 @@
+name: iOS certificate setup
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-certificates-setup
+  cancel-in-progress: false
+
+jobs:
+  certificates:
+    name: Create the distribution certificate and App Store profile
+    runs-on: macos-26
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install fastlane
+        working-directory: ios
+        run: |
+          gem install bundler
+          bundle install
+
+      - name: Install the App Store Connect API key
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+        run: |
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          printf '%s' "$ASC_API_KEY_P8" | base64 --decode > "$HOME/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8"
+          chmod 600 "$HOME/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8"
+
+      - name: Add the match storage repo deploy key
+        env:
+          MATCH_DEPLOY_KEY: ${{ secrets.MATCH_DEPLOY_KEY }}
+        run: |
+          mkdir -p "$HOME/.ssh"
+          chmod 700 "$HOME/.ssh"
+          printf '%s\n' "$MATCH_DEPLOY_KEY" > "$HOME/.ssh/match_deploy_key"
+          chmod 600 "$HOME/.ssh/match_deploy_key"
+          ssh-keyscan github.com >> "$HOME/.ssh/known_hosts"
+          cat >> "$HOME/.ssh/config" <<SSH
+          Host github.com
+            IdentityFile ~/.ssh/match_deploy_key
+            IdentitiesOnly yes
+          SSH
+
+      - name: Generate signing material and push it to the match repo
+        working-directory: ios
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+          MATCH_GIT_URL: ${{ vars.MATCH_GIT_URL }}
+        run: bundle exec fastlane ios certificates

@@ -1,0 +1,48 @@
+default_platform(:ios)
+
+BUNDLE_ID = "in.ambigo.admin"
+TEAM_ID = "R3K2MH8LUQ"
+PROFILE_NAME = "Ambigo Admin AppStore"
+
+def asc_api_key
+  app_store_connect_api_key(
+    key_id: ENV.fetch("ASC_KEY_ID"),
+    issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+    key_filepath: File.join(ENV.fetch("HOME"), ".appstoreconnect/private_keys/AuthKey_#{ENV.fetch("ASC_KEY_ID")}.p8"),
+    in_house: false
+  )
+end
+
+platform :ios do
+  before_all do
+    opt_out_usage
+  end
+
+  desc "Create the App Store profile for in.ambigo.admin and push it to the match repo. Reuses the team certificate, so force stays off."
+  lane :certificates do
+    setup_ci
+    # setup_ci forces this on; match would refuse to write the new profile back to the repo.
+    ENV["MATCH_READONLY"] = "false"
+    match(
+      type: "appstore",
+      app_identifier: BUNDLE_ID,
+      team_id: TEAM_ID,
+      profile_name: PROFILE_NAME,
+      readonly: false,
+      api_key: asc_api_key
+    )
+  end
+
+  desc "Install cert + profile from the match repo into the runner keychain."
+  lane :signing do
+    setup_ci
+    match(
+      type: "appstore",
+      app_identifier: BUNDLE_ID,
+      team_id: TEAM_ID,
+      profile_name: PROFILE_NAME,
+      readonly: true,
+      api_key: asc_api_key
+    )
+  end
+end
