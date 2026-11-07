@@ -39,7 +39,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/Library/Caches/CocoaPods
-          key: ${{ runner.os }}-cocoapods-${{ hashFiles('ios/Podfile.lock') }}
+          key: ${{ runner.os }}-cocoapods-${{ hashFiles('pubspec.lock') }}
           restore-keys: ${{ runner.os }}-cocoapods-
 
       - name: Install fastlane

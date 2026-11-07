@@ -68,6 +68,12 @@ dev_dependencies:
   flutter_launcher_icons: ^0.14.2
   flutter_native_splash: ^2.4.3
 
+dependency_overrides:
+  # objective_c (pulled in by 2.5.0+) ships an arm64e slice, and App Store Connect
+  # rejects the bundle (91080) unless arm64e is declared in UIRequiredDeviceCapabilities.
+  # 2.4.1 is the version user-app and driver-app already ship green.
+  path_provider_foundation: 2.4.1
+
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
 

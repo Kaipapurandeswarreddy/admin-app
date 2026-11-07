@@ -36,6 +36,7 @@ fastlane/test_output
 *.ipa
 *.dSYM.zip
 Gemfile.lock
+Podfile.lock
 
 # Exceptions to above rules.
 !default.mode1v3
