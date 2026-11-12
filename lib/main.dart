@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:admin/pages/auth/login/page.dart';
+import 'package:admin/pages/home/controller.dart';
 import 'package:admin/pages/home/page.dart';
 import 'package:admin/pages/hospital_md/pending/controller.dart';
 import 'package:admin/pages/hospital_md/pending/page.dart';
@@ -71,6 +72,8 @@ void main() async {
   // Stopped-vehicle emergency overlay: foreground pushes render as a blocking
   // dialog (background/killed apps surface the server-sent tray notification).
   FirebaseMessaging.onMessage.listen(handleStoppedEmergencyMessage);
+  FirebaseMessaging.onMessageOpenedApp.listen(handleStoppedEmergencyMessage);
+  FirebaseMessaging.instance.onTokenRefresh.listen((_) => updateFcmToken());
   final loggedIn = await checkLogIn();
   final role = await getStoredRole();
   // Cold-start resume for in-review MD applications: signup issues no tokens,
@@ -84,7 +87,17 @@ void main() async {
       if (saved != null && saved.isNotEmpty) pendingMobile = saved;
     } catch (_) {}
   }
-  SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]).then((value) => runApp(MyApp(loggedIn: loggedIn, role: role, pendingMobile: pendingMobile)));
+  SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]).then((value) {
+    runApp(MyApp(loggedIn: loggedIn, role: role, pendingMobile: pendingMobile));
+    // A banner tap that launched a killed app delivers its payload only through
+    // getInitialMessage, and the dialog needs a navigator to exist first.
+    if (loggedIn) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        final message = await FirebaseMessaging.instance.getInitialMessage();
+        if (message != null) await handleStoppedEmergencyMessage(message);
+      });
+    }
+  });
 }
 
 class MyApp extends StatelessWidget {  const MyApp({super.key, required this.loggedIn, this.role, this.pendingMobile});
