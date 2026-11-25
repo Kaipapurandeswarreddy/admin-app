@@ -56,7 +56,7 @@ class VerifyLoginController extends GetxController {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString("access_token", response["access_token"]);
       await prefs.setString("refresh_token", response["refresh_token"]);
-      Get.delete<HomeController>();
+      Get.deleteAll(force: true);
       Get.offAll(() => HomePage());
     } on HTTPException catch (e) {
       Fluttertoast.showToast(msg: e.detail);

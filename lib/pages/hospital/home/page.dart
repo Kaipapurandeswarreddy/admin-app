@@ -1,5 +1,6 @@
 import 'package:admin/pages/auth/login/page.dart';
 import 'package:admin/pages/hospital/receptionist/add/page.dart';
+import 'package:admin/utils/authToken.dart';
 import 'package:admin/utils/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -28,6 +29,8 @@ class HospitalHomeScreen extends StatelessWidget {
               } catch (_) {}
               await prefs.remove("access_token");
               await prefs.remove("refresh_token");
+              resetAuthTokenCache();
+              Get.deleteAll(force: true);
               Get.offAll(() => LoginScreen());
             },
           )
@@ -51,7 +54,7 @@ class HospitalHomeScreen extends StatelessWidget {
                       children: [
                         Text("Hospital ID: ${controller.hospitalName.value}", style: context.textTheme.titleMedium),
                         SizedBox(height: 20.h),
-                        Text("Manage receptionist accounts for your hospital website.", style: context.textTheme.labelMedium),
+                        Text("Manage staff accounts and custom roles for your hospital website.", style: context.textTheme.labelMedium),
                       ],
                     ),
                   ),
@@ -63,13 +66,13 @@ class HospitalHomeScreen extends StatelessWidget {
                     if (res == "created") controller.loadReceptionists();
                   },
                   style: context.theme.elevatedButtonTheme.style,
-                  child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.person_add), SizedBox(width: 20.w), Text("Add Receptionist".tr)]),
+                  child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.person_add), SizedBox(width: 20.w), Text("Add Staff Member".tr)]),
                 ),
                 SizedBox(height: 30.h),
-                Text("Receptionists".tr, style: context.textTheme.titleMedium!.copyWith(fontWeight: FontWeight.bold)),
+                Text("Hospital Staff".tr, style: context.textTheme.titleMedium!.copyWith(fontWeight: FontWeight.bold)),
                 SizedBox(height: 20.h),
                 Obx(() => controller.receptionists.value.isEmpty
-                    ? Text("No receptionists yet".tr, style: context.textTheme.labelMedium)
+                    ? Text("No staff members yet".tr, style: context.textTheme.labelMedium)
                     : Column(
                         children: controller.receptionists.value
                             .map((r) {
@@ -77,7 +80,16 @@ class HospitalHomeScreen extends StatelessWidget {
                               final isInvited = status == "invited";
                               return Card(
                                 child: ListTile(
-                                  title: Text(r.email ?? r.username, style: context.textTheme.titleMedium),
+                                  title: Row(
+                                    children: [
+                                      Expanded(child: Text(r.email ?? r.username, style: context.textTheme.titleMedium)),
+                                      Container(
+                                        padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 4.h),
+                                        decoration: BoxDecoration(color: Colors.blue.shade50, border: Border.all(color: Colors.blue.shade200), borderRadius: BorderRadius.circular(12.r)),
+                                        child: Text(r.role, style: TextStyle(color: Colors.blue.shade800, fontSize: 22.sp, fontWeight: FontWeight.bold)),
+                                      ),
+                                    ],
+                                  ),
                                   subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                     Text("Username: ${r.username}"),
                                     Text("${r.name} ${r.mobile ?? ''}", style: context.textTheme.labelSmall),

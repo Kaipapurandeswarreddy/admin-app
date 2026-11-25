@@ -9,6 +9,8 @@ class HospitalReceptionist {
     this.status,
     this.mustChangePassword = false,
     this.createdAt,
+    this.role = "Staff",
+    this.roleId,
   });
 
   final String id;
@@ -20,6 +22,8 @@ class HospitalReceptionist {
   final String? status;
   final bool mustChangePassword;
   final DateTime? createdAt;
+  final String role;
+  final String? roleId;
 
   static HospitalReceptionist fromJSON(Map<String, dynamic> json) {
     DateTime? created;
@@ -36,6 +40,8 @@ class HospitalReceptionist {
       status: json['status']?.toString() ?? (json['active'] == true ? "active" : "invited"),
       mustChangePassword: json['must_change_password'] == true,
       createdAt: created,
+      role: json['role']?.toString() ?? "Staff",
+      roleId: json['role_id']?.toString(),
     );
   }
 }

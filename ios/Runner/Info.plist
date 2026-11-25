@@ -48,11 +48,11 @@
 		<key>NSLocationWhenInUseUsageDescription</key>
 		<string>Ambigo uses your location to fill in the coordinates of a hospital or city and to center the map where you are.</string>
 		<key>NSPhotoLibraryUsageDescription</key>
-		<string>Select photos to upload to server</string>
+		<string>Ambigo uses your photo library to upload hospital facility images, ambulance vehicle photos, and staff verification documents.</string>
 		<key>NSCameraUsageDescription</key>
-		<string>Take photos to upload to server</string>
+		<string>Ambigo uses your camera to capture photos of hospital facilities, ambulance vehicles, and staff verification documents.</string>
 		<key>NSMicrophoneUsageDescription</key>
-		<string>Take photos to upload to server</string>
+		<string>Ambigo uses your microphone for voice communication with drivers and dispatch coordinators during emergency operations.</string>
 		<key>LSApplicationQueriesSchemes</key>
 		<array>
 			<string>sms</string>
@@ -60,6 +60,10 @@
 		</array>
 		<key>UIStatusBarHidden</key>
 		<false/>
+		<key>UIBackgroundModes</key>
+		<array>
+			<string>remote-notification</string>
+		</array>
 		<key>ITSAppUsesNonExemptEncryption</key>
 		<false/>
 	</dict>

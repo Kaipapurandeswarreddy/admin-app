@@ -5,6 +5,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:admin/pages/auth/login/page.dart';
+import 'package:admin/utils/authToken.dart';
 import 'package:admin/utils/utils.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
@@ -41,36 +42,14 @@ bool _isTokenExpired(String token) {
   }
 }
 
-Future<String?> _refreshAccessToken() async {
-  final prefs = await SharedPreferences.getInstance();
-  final refreshToken = prefs.getString("refresh_token");
-  if (refreshToken == null) return null;
-  try {
-    final resp = await http
-        .post(
-          Uri.parse("$domain/api/v2/auth/refresh"),
-          headers: {'Content-Type': 'application/json; charset=UTF-8', 'X-API-Key': apiKey},
-          body: jsonEncode({"refresh_token": refreshToken}),
-        )
-        .timeout(Duration(seconds: 10));
-    if (resp.statusCode == 200) {
-      final data = jsonDecode(utf8.decode(resp.bodyBytes));
-      await prefs.setString("access_token", data["access_token"]);
-      await prefs.setString("refresh_token", data["refresh_token"]);
-      return data["access_token"];
-    }
-  } catch (_) {}
-  return null;
-}
-
 Future<dynamic> httpGetRequest({required String route, int successCode = 200, int retryCount = 0}) async {
   try {
     final prefs = await SharedPreferences.getInstance();
     String? token = prefs.getString("access_token");
 
     if (token != null && _isTokenExpired(token)) {
-      final newToken = await _refreshAccessToken();
-      if (newToken != null) token = newToken;
+      final refreshResult = await refreshAccessToken();
+      if (refreshResult.token != null) token = refreshResult.token;
     }
 
     final response = await http
@@ -92,13 +71,19 @@ Future<dynamic> httpGetRequest({required String route, int successCode = 200, in
     }
 
     if (response.statusCode == 401 && retryCount == 0) {
-      final newToken = await _refreshAccessToken();
-      if (newToken != null) {
+      var refreshResult = await refreshAccessToken();
+      for (var i = 0; i < 2 && refreshResult.token == null && refreshResult.reason == null; i++) {
+        await Future.delayed(const Duration(seconds: 2));
+        refreshResult = await refreshAccessToken();
+      }
+      if (refreshResult.token != null) {
         return httpGetRequest(route: route, successCode: successCode, retryCount: 1);
       }
       developer.log("JWT token invalid ${response.body}");
       await prefs.remove("access_token");
       await prefs.remove("refresh_token");
+      resetAuthTokenCache();
+      Get.deleteAll(force: true);
       Get.offAll(() => LoginScreen());
       throw HTTPException(decodedResponse["detail"] ?? "Auth expired, please login");
     }
@@ -107,6 +92,8 @@ Future<dynamic> httpGetRequest({required String route, int successCode = 200, in
       developer.log("JWT token invalid ${response.body}");
       await prefs.remove("access_token");
       await prefs.remove("refresh_token");
+      resetAuthTokenCache();
+      Get.deleteAll(force: true);
       Get.offAll(() => LoginScreen());
       throw HTTPException(decodedResponse["detail"] ?? "Auth expired, please login");
     }
@@ -145,8 +132,8 @@ Future<dynamic> httpPostRequest({required String route, required dynamic body, i
 
     // Pre-check token expiry and refresh if needed
     if (token != null && _isTokenExpired(token)) {
-      final newToken = await _refreshAccessToken();
-      if (newToken != null) token = newToken;
+      final refreshResult = await refreshAccessToken();
+      if (refreshResult.token != null) token = refreshResult.token;
     }
 
     final response = await http
@@ -170,13 +157,19 @@ Future<dynamic> httpPostRequest({required String route, required dynamic body, i
 
     // 401 — token rejected by server, try refresh once
     if (response.statusCode == 401 && retryCount == 0) {
-      final newToken = await _refreshAccessToken();
-      if (newToken != null) {
+      var refreshResult = await refreshAccessToken();
+      for (var i = 0; i < 2 && refreshResult.token == null && refreshResult.reason == null; i++) {
+        await Future.delayed(const Duration(seconds: 2));
+        refreshResult = await refreshAccessToken();
+      }
+      if (refreshResult.token != null) {
         return httpPostRequest(route: route, body: body, successCode: successCode, retryCount: 1);
       }
       developer.log("JWT token invalid ${response.body}");
       await prefs.remove("access_token");
       await prefs.remove("refresh_token");
+      resetAuthTokenCache();
+      Get.deleteAll(force: true);
       Get.offAll(() => LoginScreen());
       throw HTTPException(decodedResponse["detail"] ?? "Auth expired, please login");
     }
@@ -186,6 +179,8 @@ Future<dynamic> httpPostRequest({required String route, required dynamic body, i
       developer.log("JWT token invalid ${response.body}");
       await prefs.remove("access_token");
       await prefs.remove("refresh_token");
+      resetAuthTokenCache();
+      Get.deleteAll(force: true);
       Get.offAll(() => LoginScreen());
       throw HTTPException(decodedResponse["detail"] ?? "Auth expired, please login");
     }

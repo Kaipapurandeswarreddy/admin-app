@@ -23,6 +23,8 @@ class VerifiedDriverEditController extends GetxController {
   String? poiImage;
   String? dlImage;
   String? rcImage;
+  String? ambFront;
+  String? ambInside;
 
   @override
   void onInit() {
@@ -50,6 +52,8 @@ class VerifiedDriverEditController extends GetxController {
             "rc_image": rcImage!,
             "dl_number": dlController.text,
             "dl_image": dlImage!,
+            "amb_front": ambFront ?? "",
+            "amb_inside": ambInside ?? "",
           },
         },
       );

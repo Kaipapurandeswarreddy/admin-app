@@ -51,6 +51,8 @@ class DriverDetails {
     required this.rcImage,
     required this.dlNumber,
     required this.dlImage,
+    this.ambFront = "",
+    this.ambInside = "",
   });
 
   String poiImage;
@@ -58,6 +60,8 @@ class DriverDetails {
   String rcImage;
   String dlNumber;
   String dlImage;
+  String ambFront;
+  String ambInside;
 
   static DriverDetails fromJSON(Map<String, dynamic> json) => DriverDetails(
         poiImage: json["poi_image"] ?? "",
@@ -65,13 +69,17 @@ class DriverDetails {
         rcImage: json["rc_image"] ?? "",
         dlNumber: json["dl_number"] ?? "",
         dlImage: json["dl_image"] ?? "",
+        ambFront: json["amb_front"] ?? "",
+        ambInside: json["amb_inside"] ?? "",
       );
 
   Map<String, String> toJSON() => {
         "poi_image": poiImage,
         "rc_number": rcNumber,
         "rc_image": rcImage,
-        "dl_number": dlImage,
+        "dl_number": dlNumber,
         "dl_image": dlImage,
+        "amb_front": ambFront,
+        "amb_inside": ambInside,
       };
 }

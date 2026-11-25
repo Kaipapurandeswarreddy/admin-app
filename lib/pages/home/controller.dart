@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:admin/models/ambulance_types.dart';
 import 'package:admin/models/common.dart' as models;
@@ -77,27 +78,35 @@ class HomeController extends GetxController {
 
 Future<void> updateFcmToken() async {
   try {
-    // Skip for hospital MD — admin profile endpoint is admin-only
     final prefsRole = await SharedPreferences.getInstance();
     final tokenRole = prefsRole.getString("access_token");
-    if (tokenRole != null && _getRoleFromToken(tokenRole) == "hospital_md") return;
-    await FirebaseMessaging.instance.requestPermission(alert: true, badge: true, sound: true);
+    if (tokenRole == null) return;
+    // Skip for hospital MD — admin profile endpoint is admin-only
+    if (_getRoleFromToken(tokenRole) == "hospital_md") return;
+    if (Platform.isIOS) {
+      final settings = await FirebaseMessaging.instance.requestPermission(alert: true, badge: true, sound: true);
+      if (settings.authorizationStatus == AuthorizationStatus.denied) return;
+      String? apnsToken = await FirebaseMessaging.instance.getAPNSToken();
+      if (apnsToken == null) {
+        for (var i = 0; i < 3 && apnsToken == null; i++) {
+          await Future.delayed(const Duration(milliseconds: 1000));
+          apnsToken = await FirebaseMessaging.instance.getAPNSToken();
+        }
+      }
+    } else {
+      await FirebaseMessaging.instance.requestPermission(alert: true, badge: true, sound: true);
+    }
     final fcmToken = await FirebaseMessaging.instance.getToken();
-    if (fcmToken != null) {
+    if (fcmToken != null && fcmToken.isNotEmpty) {
       await httpPostRequest(
         route: "/api/v2/admin/profile/fcm",
         body: {
           "fcm_token": fcmToken,
         },
       );
-    } else {
-      throw Exception("Error fetching fcm token");
     }
-  } on HTTPException catch (e) {
-    Fluttertoast.showToast(msg: e.detail);
   } catch (e) {
     safePrint(e);
-    Fluttertoast.showToast(msg: "Please enable notifications!!");
   }
 }
 

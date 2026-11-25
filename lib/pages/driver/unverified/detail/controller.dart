@@ -44,6 +44,8 @@ class UnvrfDriverDetailsController extends GetxController {
             "rc_image": data.rcImage,
             "dl_number": dlController.text,
             "dl_image": data.dlImage,
+            "amb_front": data.ambFront,
+            "amb_inside": data.ambInside,
           },
           "location": data.location?.toJSON(),
           "fcm_token": data.fcmToken,

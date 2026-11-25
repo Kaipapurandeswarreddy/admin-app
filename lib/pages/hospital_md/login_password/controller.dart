@@ -26,6 +26,7 @@ class HospitalMDPasswordLoginController extends GetxController {
       await prefs.setString("access_token", res["access_token"]);
       await prefs.setString("refresh_token", res["refresh_token"]);
       await clearPendingMDMobile();
+      Get.deleteAll(force: true);
       Get.offAll(() => HomePage());
     } on HTTPException catch (e) {
       Fluttertoast.showToast(msg: e.detail);

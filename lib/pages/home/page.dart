@@ -15,6 +15,7 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    drawerCtrl.refreshRole();
     return Obx(() {
       final isMD = drawerCtrl.isHospitalMD.value;
       if (isMD) {
@@ -107,7 +108,7 @@ class HomePage extends StatelessWidget {
                         Scaffold.of(context).openDrawer();
                       },
                       icon: Icon(Icons.menu),
-                      label: Text("Open Menu — Receptionists • My Hospital • Rides • Analytics".tr, style: TextStyle(fontSize: 30.sp)),
+                      label: Text("Open Menu — Staff & Roles • My Hospital • Rides • Analytics".tr, style: TextStyle(fontSize: 30.sp)),
                       style: OutlinedButton.styleFrom(padding: EdgeInsets.symmetric(vertical: 30.h)),
                     ),
                   ),

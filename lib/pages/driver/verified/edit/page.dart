@@ -40,6 +40,8 @@ class VerifiedDriverEditScreen extends StatelessWidget {
       controller.rcImage = driver.details!.rcImage;
       controller.dlController.text = driver.details!.dlNumber;
       controller.dlImage = driver.details!.dlImage;
+      controller.ambFront = driver.details!.ambFront;
+      controller.ambInside = driver.details!.ambInside;
     }
   }
 

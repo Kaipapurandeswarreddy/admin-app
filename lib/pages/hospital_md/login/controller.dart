@@ -52,6 +52,7 @@ class HospitalMDLoginController extends GetxController {
       await prefs.setString("access_token", res["access_token"]);
       await prefs.setString("refresh_token", res["refresh_token"]);
       await clearPendingMDMobile();
+      Get.deleteAll(force: true);
       if (res["needsPasswordSetup"] == true) {
         Get.offAll(() => HospitalMDSetupPasswordScreen());
       } else {
