@@ -21,7 +21,16 @@ class UnvrfDriverDetailsController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    AmbulanceType.loadFromLocal().then((a) => atypes.value = a);
+    _loadAmbulanceTypes();
+  }
+
+  Future<void> _loadAmbulanceTypes() async {
+    var list = await AmbulanceType.loadFromLocal();
+    if (list.isEmpty) {
+      await AmbulanceType.fetchAndStore();
+      list = await AmbulanceType.loadFromLocal();
+    }
+    atypes.value = list;
   }
 
   Future<void> handleVerify(UnverifiedDriver data) async {

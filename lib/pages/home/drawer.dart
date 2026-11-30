@@ -22,6 +22,7 @@ import 'package:admin/pages/hospitals/list/page.dart';
 import 'package:admin/pages/referral_config/page.dart';
 import 'package:admin/pages/rides/list/page.dart';
 import 'package:admin/pages/user/list/page.dart';
+import 'package:admin/utils/accountDeletion.dart';
 import 'package:admin/utils/authToken.dart';
 import 'package:admin/utils/utils.dart';
 import 'package:flutter/material.dart';
@@ -140,6 +141,20 @@ class CustomDrawer extends StatelessWidget {
                     ),
                   );
                 },
+              ),
+              ListTile(
+                tileColor: context.theme.colorScheme.surface,
+                iconColor: const Color(0xFFDC2626),
+                leading: const Icon(Icons.delete_forever_outlined),
+                title: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 20.w),
+                  child: Text(
+                    "Delete Account".tr,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.textTheme.titleMedium!.copyWith(color: const Color(0xFFDC2626)),
+                  ),
+                ),
+                onTap: () => startAdminAccountDeletionFlow(context),
               ),
               ListTile(
                 tileColor: context.theme.colorScheme.primary,
@@ -499,6 +514,21 @@ class CustomDrawer extends StatelessWidget {
                 ),
               );
             },
+          ),
+          ListTile(
+            tileColor: context.theme.colorScheme.surface,
+            iconColor: const Color(0xFFDC2626),
+            titleTextStyle: context.textTheme.titleMedium,
+            leading: const Icon(Icons.delete_forever_outlined),
+            title: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20.w),
+              child: Text(
+                "Delete Account".tr,
+                overflow: TextOverflow.ellipsis,
+                style: context.textTheme.titleMedium!.copyWith(color: const Color(0xFFDC2626)),
+              ),
+            ),
+            onTap: () => startAdminAccountDeletionFlow(context),
           ),
           ListTile(
             tileColor: context.theme.colorScheme.primary,

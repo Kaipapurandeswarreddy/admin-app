@@ -1,5 +1,24 @@
+import 'dart:convert';
+
 import 'package:admin/utils/utils.dart';
 import 'package:get/get.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+String? _hospitalDashRoleFromToken(String token) {
+  try {
+    final parts = token.split(".");
+    if (parts.length != 3) return null;
+    String body = parts[1].replaceAll('-', '+').replaceAll('_', '/');
+    switch (body.length % 4) {
+      case 2: body += '=='; break;
+      case 3: body += '='; break;
+    }
+    final data = jsonDecode(utf8.decode(base64.decode(body)));
+    return data["role"]?.toString();
+  } catch (_) {
+    return null;
+  }
+}
 
 class HospitalDashboardController extends GetxController {
   final mdName = "".obs;
@@ -16,6 +35,12 @@ class HospitalDashboardController extends GetxController {
   }
 
   Future<void> loadDashboard() async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString("access_token");
+    if (token == null || _hospitalDashRoleFromToken(token) != "hospital_md") {
+      isLoading.value = false;
+      return;
+    }
     isLoading.value = true;
     try {
       final me = await httpPostRequest(route: "/api/v2/hospital/auth/me", body: {});

@@ -1,5 +1,6 @@
 import 'package:admin/pages/auth/login/page.dart';
 import 'package:admin/pages/hospital/receptionist/add/page.dart';
+import 'package:admin/utils/accountDeletion.dart';
 import 'package:admin/utils/authToken.dart';
 import 'package:admin/utils/utils.dart';
 import 'package:flutter/material.dart';
@@ -20,20 +21,49 @@ class HospitalHomeScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text("Hospital Dashboard".tr, style: context.textTheme.headlineMedium!.copyWith(color: Colors.white)),
         actions: [
-          IconButton(
-            icon: Icon(Icons.logout, color: Colors.white),
-            onPressed: () async {
-              final prefs = await SharedPreferences.getInstance();
-              try {
-                await httpPostRequest(route: "/api/v2/auth/logout", body: {});
-              } catch (_) {}
-              await prefs.remove("access_token");
-              await prefs.remove("refresh_token");
-              resetAuthTokenCache();
-              Get.deleteAll(force: true);
-              Get.offAll(() => LoginScreen());
+          PopupMenuButton<String>(
+            icon: const Icon(Icons.more_vert, color: Colors.white),
+            onSelected: (value) async {
+              if (value == 'logout') {
+                final prefs = await SharedPreferences.getInstance();
+                try {
+                  await httpPostRequest(route: "/api/v2/auth/logout", body: {});
+                } catch (_) {}
+                await prefs.remove("access_token");
+                await prefs.remove("refresh_token");
+                resetAuthTokenCache();
+                Get.deleteAll(force: true);
+                Get.offAll(() => LoginScreen());
+              } else if (value == 'delete') {
+                await startAdminAccountDeletionFlow(context);
+              }
             },
-          )
+            itemBuilder: (ctx) => [
+              PopupMenuItem<String>(
+                value: 'logout',
+                child: Row(
+                  children: [
+                    const Icon(Icons.logout, color: Colors.black87),
+                    const SizedBox(width: 12),
+                    Text("Logout".tr),
+                  ],
+                ),
+              ),
+              PopupMenuItem<String>(
+                value: 'delete',
+                child: Row(
+                  children: [
+                    const Icon(Icons.delete_forever_outlined, color: Color(0xFFDC2626)),
+                    const SizedBox(width: 12),
+                    Text(
+                      "Delete Account".tr,
+                      style: const TextStyle(color: Color(0xFFDC2626), fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ],
       ),
       body: SingleChildScrollView(

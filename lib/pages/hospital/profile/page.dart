@@ -1,3 +1,4 @@
+import 'package:admin/utils/accountDeletion.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -46,6 +47,20 @@ class HospitalProfileScreen extends StatelessWidget {
               SizedBox(height: 10.h),
               Text("Services", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 32.sp)),
               Wrap(spacing: 10.w, children: h.services.map((s) => Chip(label: Text(s))).toList()),
+              SizedBox(height: 50.h),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () => startAdminAccountDeletionFlow(context),
+                  icon: const Icon(Icons.delete_forever_outlined),
+                  label: Text("Delete Account".tr),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFFDC2626),
+                    side: const BorderSide(color: Color(0xFFDC2626), width: 1.5),
+                    padding: EdgeInsets.symmetric(vertical: 28.h),
+                  ),
+                ),
+              ),
             ],
           ),
         );

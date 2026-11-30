@@ -88,11 +88,12 @@ Future<void> updateFcmToken() async {
       if (settings.authorizationStatus == AuthorizationStatus.denied) return;
       String? apnsToken = await FirebaseMessaging.instance.getAPNSToken();
       if (apnsToken == null) {
-        for (var i = 0; i < 3 && apnsToken == null; i++) {
-          await Future.delayed(const Duration(milliseconds: 1000));
+        for (var i = 0; i < 6 && apnsToken == null; i++) {
+          await Future.delayed(const Duration(milliseconds: 500));
           apnsToken = await FirebaseMessaging.instance.getAPNSToken();
         }
       }
+      if (apnsToken == null) return;
     } else {
       await FirebaseMessaging.instance.requestPermission(alert: true, badge: true, sound: true);
     }
