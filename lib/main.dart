@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:admin/core/calling/call_coordinator.dart';
 import 'package:admin/pages/auth/login/page.dart';
 import 'package:admin/pages/home/controller.dart';
 import 'package:admin/pages/home/page.dart';
@@ -64,11 +65,25 @@ Future<String?> getStoredRole() async {
   return _getRoleFromToken(token);
 }
 
+@pragma('vm:entry-point')
+Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  final type = message.data['type']?.toString() ?? '';
+  if (type == 'CALL_INVITE' || type == 'CALL_CANCELLED' || type == 'CALL_ENDED') {
+    await CallCoordinator.handleRemoteCallMessage(
+      Map<String, dynamic>.from(message.data),
+      isBackground: true,
+    );
+  }
+}
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+  await CallCoordinator.instance.init();
+  FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
   // Stopped-vehicle emergency overlay: foreground pushes render as a blocking
   // dialog (background/killed apps surface the server-sent tray notification).
   FirebaseMessaging.onMessage.listen(handleStoppedEmergencyMessage);
@@ -144,7 +159,15 @@ class MyApp extends StatelessWidget {  const MyApp({super.key, required this.log
 /// which trip, where — plus one-tap call to the driver.
 Future<void> handleStoppedEmergencyMessage(RemoteMessage message) async {
   try {
-    if (message.data["type"] != "STOPPED_EMERGENCY") return;
+    final type = message.data['type']?.toString() ?? '';
+    if (type == 'CALL_INVITE' || type == 'CALL_CANCELLED' || type == 'CALL_ENDED') {
+      await CallCoordinator.handleRemoteCallMessage(
+        Map<String, dynamic>.from(message.data),
+        isBackground: false,
+      );
+      return;
+    }
+    if (type != "STOPPED_EMERGENCY") return;
     final d = message.data;
     final driverLine = [d["driver_name"], d["driver_mobile"]].where((s) => s != null && s.toString().isNotEmpty).join(' • ');
     final amb = (d["amb_type_name"] ?? '').toString();
@@ -167,6 +190,17 @@ Future<void> handleStoppedEmergencyMessage(RemoteMessage message) async {
           ),
         ),
         actions: [
+          if ((d["driver_id"] ?? '').toString().isNotEmpty)
+            TextButton(
+              onPressed: () {
+                Get.back();
+                CallCoordinator.instance.startSosCall(
+                  calleeId: d["driver_id"].toString(),
+                  rideId: d["ride_id"]?.toString(),
+                );
+              },
+              child: const Text('VOICE CALL DRIVER'),
+            ),
           if (mobile.isNotEmpty)
             TextButton(
               onPressed: () async {

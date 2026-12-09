@@ -1,3 +1,5 @@
+import 'package:admin/core/calling/active_call_screen.dart';
+import 'package:admin/core/calling/call_coordinator.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -34,10 +36,11 @@ class HomePage extends StatelessWidget {
             if (dashCtrl.isLoading.value) return Center(child: CircularProgressIndicator());
             return SingleChildScrollView(
               padding: EdgeInsets.all(40.w),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text("Welcome, ${dashCtrl.mdName.value}".tr, style: context.textTheme.headlineMedium!.copyWith(fontWeight: FontWeight.bold)),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const ActiveCallFloatingPill(),
+                    Text("Welcome, ${dashCtrl.mdName.value}".tr, style: context.textTheme.headlineMedium!.copyWith(fontWeight: FontWeight.bold)),
                   SizedBox(height: 8.h),
                   Text("Hospital dashboard • live overview".tr, style: context.textTheme.labelMedium!.copyWith(color: Colors.grey)),
                   SizedBox(height: 30.h),
@@ -79,6 +82,7 @@ class HomePage extends StatelessWidget {
                     return Column(
                       children: dashCtrl.recentRides.value.take(3).map((r) {
                         final m = r as Map;
+                        final rideId = (m["id"] ?? m["_id"] ?? "").toString();
                         final status = m["status"]?.toString() ?? "";
                         final pickup = m["pickup_address"]?.toString() ?? "";
                         final lc = m["latest_condition"];
@@ -94,6 +98,13 @@ class HomePage extends StatelessWidget {
                                 if (lc != null) Text("Condition: ${lc["level"]}", style: TextStyle(color: Colors.red, fontSize: 28.sp, fontWeight: FontWeight.w600)),
                               ],
                             ),
+                            trailing: rideId.isEmpty
+                                ? null
+                                : IconButton(
+                                    tooltip: 'Triage Video Call',
+                                    icon: const Icon(Icons.videocam_rounded, color: Color(0xFF16A34A)),
+                                    onPressed: () => CallCoordinator.instance.startTriageCall(rideId),
+                                  ),
                           ),
                         );
                       }).toList(),
@@ -134,6 +145,7 @@ class HomePage extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                const ActiveCallFloatingPill(),
                 Icon(Icons.dashboard_outlined, size: 120.r, color: Colors.grey[300]),
                 SizedBox(height: 30.h),
                 Text("Welcome Admin".tr, style: context.textTheme.headlineMedium),

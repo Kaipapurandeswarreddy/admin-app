@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:admin/core/calling/call_coordinator.dart';
+import 'package:admin/core/realtime/admin_realtime_service.dart';
 import 'package:admin/models/ambulance_types.dart';
 import 'package:admin/models/common.dart' as models;
 import 'package:admin/utils/utils.dart';
@@ -54,10 +56,14 @@ class HomeController extends GetxController {
         });
         await updateFcmToken();
       } else {
+        await updateFcmToken();
         // MD still needs ambulance types for any shared UI, but skip admin profile updates
         AmbulanceType.fetchAndStore();
-        return;
       }
+      await AdminRealtimeService.instance.connect();
+      await CallCoordinator.instance.init();
+      await CallCoordinator.instance.syncPushTokens();
+      if (isHospitalMD) return;
       await checkOverlayPermission();
       AmbulanceType.fetchAndStore();
     });
@@ -81,11 +87,14 @@ Future<void> updateFcmToken() async {
     final prefsRole = await SharedPreferences.getInstance();
     final tokenRole = prefsRole.getString("access_token");
     if (tokenRole == null) return;
-    // Skip for hospital MD — admin profile endpoint is admin-only
-    if (_getRoleFromToken(tokenRole) == "hospital_md") return;
+    final role = _getRoleFromToken(tokenRole);
+    final isHospitalMD = role == "hospital_md" || role == "hospital_receptionist" || role == "hospital_staff";
     if (Platform.isIOS) {
       final settings = await FirebaseMessaging.instance.requestPermission(alert: true, badge: true, sound: true);
-      if (settings.authorizationStatus == AuthorizationStatus.denied) return;
+      if (settings.authorizationStatus == AuthorizationStatus.denied) {
+        await CallCoordinator.instance.syncPushTokens();
+        return;
+      }
       String? apnsToken = await FirebaseMessaging.instance.getAPNSToken();
       if (apnsToken == null) {
         for (var i = 0; i < 6 && apnsToken == null; i++) {
@@ -93,18 +102,27 @@ Future<void> updateFcmToken() async {
           apnsToken = await FirebaseMessaging.instance.getAPNSToken();
         }
       }
-      if (apnsToken == null) return;
+      if (apnsToken == null) {
+        await CallCoordinator.instance.syncPushTokens();
+        return;
+      }
     } else {
       await FirebaseMessaging.instance.requestPermission(alert: true, badge: true, sound: true);
     }
     final fcmToken = await FirebaseMessaging.instance.getToken();
     if (fcmToken != null && fcmToken.isNotEmpty) {
-      await httpPostRequest(
-        route: "/api/v2/admin/profile/fcm",
-        body: {
-          "fcm_token": fcmToken,
-        },
-      );
+      await prefsRole.setString("fcm_token", fcmToken);
+      if (!isHospitalMD) {
+        await httpPostRequest(
+          route: "/api/v2/admin/profile/fcm",
+          body: {
+            "fcm_token": fcmToken,
+          },
+        );
+      }
+      await CallCoordinator.instance.syncPushTokens(fcmTokenOverride: fcmToken);
+    } else {
+      await CallCoordinator.instance.syncPushTokens();
     }
   } catch (e) {
     safePrint(e);

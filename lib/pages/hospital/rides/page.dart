@@ -1,3 +1,4 @@
+import 'package:admin/core/calling/call_coordinator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -61,6 +62,7 @@ class HospitalRidesScreen extends StatelessWidget {
         separatorBuilder: (_, __) => SizedBox(height: 20.h),
         itemBuilder: (ctx, i) {
           final r = controller.incoming.value[i] as Map;
+          final rideId = (r["id"] ?? r["_id"] ?? "").toString();
           final lc = r["latest_condition"];
           return Card(
             child: ListTile(
@@ -73,6 +75,13 @@ class HospitalRidesScreen extends StatelessWidget {
                   if (lc != null) Text("Condition: ${lc["level"]}", style: TextStyle(color: Colors.red)),
                 ],
               ),
+              trailing: rideId.isEmpty
+                  ? null
+                  : IconButton(
+                      tooltip: 'Triage Video Call',
+                      icon: const Icon(Icons.videocam_rounded, color: Color(0xFF16A34A)),
+                      onPressed: () => CallCoordinator.instance.startTriageCall(rideId),
+                    ),
             ),
           );
         },
