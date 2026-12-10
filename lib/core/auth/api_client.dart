@@ -12,7 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 const String ambigoAdminApiKey = apiKey;
 const String ambigoAdminBaseUrl = domain;
 const String ambigoAdminCentrifugeUrl =
-    'wss://go-backend-viu3.onrender.com/connection/websocket?api_key=$apiKey';
+    'wss://api.ambigo.in/connection/websocket?api_key=$apiKey';
 
 class ApiClientException implements Exception {
   ApiClientException(this.statusCode, this.detail);

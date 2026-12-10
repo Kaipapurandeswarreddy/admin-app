@@ -5,7 +5,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
-const String refreshDomain = "https://go-backend-viu3.onrender.com";
+const String refreshDomain = "https://api.ambigo.in";
 const String refreshApiKey = "fnw4ua8bdueu5vckkhg56jaq8xy9m8";
 
 class RefreshResult {
